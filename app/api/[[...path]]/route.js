@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { MongoClient } from 'mongodb';
 import { v4 as uuidv4 } from 'uuid';
 import { Resend } from 'resend';
 
@@ -11,13 +10,29 @@ const NOTIFY_EMAIL = 'rafi@mindfarminc.com';
 const resend = new Resend(RESEND_API_KEY);
 
 let cachedClient = null;
+let dbAvailable = true;
 
 async function getDb() {
-  if (!cachedClient) {
-    cachedClient = new MongoClient(MONGO_URL);
-    await cachedClient.connect();
+  if (!MONGO_URL || MONGO_URL === 'mongodb://localhost:27017') {
+    // Skip DB on environments without a real MongoDB connection
+    const isVercel = process.env.VERCEL || process.env.VERCEL_ENV;
+    if (isVercel) {
+      dbAvailable = false;
+      return null;
+    }
   }
-  return cachedClient.db(DB_NAME);
+  try {
+    if (!cachedClient) {
+      const { MongoClient } = await import('mongodb');
+      cachedClient = new MongoClient(MONGO_URL);
+      await cachedClient.connect();
+    }
+    return cachedClient.db(DB_NAME);
+  } catch (err) {
+    console.warn('MongoDB not available:', err.message);
+    dbAvailable = false;
+    return null;
+  }
 }
 
 function corsHeaders() {
@@ -53,13 +68,20 @@ export async function GET(request) {
 
     // Get all inquiries
     if (path === '/inquiries') {
-      const db = await getDb();
-      const inquiries = await db
-        .collection('inquiries')
-        .find({})
-        .sort({ created_at: -1 })
-        .toArray();
-      return NextResponse.json({ success: true, data: inquiries }, { headers });
+      try {
+        const db = await getDb();
+        if (db) {
+          const inquiries = await db
+            .collection('inquiries')
+            .find({})
+            .sort({ created_at: -1 })
+            .toArray();
+          return NextResponse.json({ success: true, data: inquiries }, { headers });
+        }
+      } catch (dbError) {
+        console.warn('MongoDB read skipped:', dbError.message);
+      }
+      return NextResponse.json({ success: true, data: [], message: 'Database not connected' }, { headers });
     }
 
     return NextResponse.json({ error: 'Not found' }, { status: 404, headers });
@@ -90,7 +112,6 @@ export async function POST(request) {
         );
       }
 
-      const db = await getDb();
       const inquiry = {
         id: uuidv4(),
         name,
@@ -102,9 +123,18 @@ export async function POST(request) {
         updated_at: new Date().toISOString(),
       };
 
-      await db.collection('inquiries').insertOne(inquiry);
+      // Try to save to MongoDB (non-blocking if unavailable)
+      try {
+        const db = await getDb();
+        if (db) {
+          await db.collection('inquiries').insertOne(inquiry);
+          console.log(`Inquiry ${inquiry.id} saved to MongoDB`);
+        }
+      } catch (dbError) {
+        console.warn('MongoDB save skipped:', dbError.message);
+      }
 
-      // Send email notification to Rafi
+      // Send email notification to Rafi — this is the critical path
       try {
         await resend.emails.send({
           from: 'MindFarm Inquiries <onboarding@resend.dev>',
