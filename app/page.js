@@ -6,6 +6,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import {
   Brain,
   Shield,
   Target,
@@ -638,6 +645,7 @@ function ContactSection() {
     message: '',
   });
   const [status, setStatus] = useState('idle');
+  const [showModal, setShowModal] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -651,7 +659,7 @@ function ContactSection() {
       if (res.ok) {
         setStatus('sent');
         setFormData({ name: '', email: '', company: '', message: '' });
-        setTimeout(() => setStatus('idle'), 5000);
+        setShowModal(true);
       } else {
         setStatus('error');
         setTimeout(() => setStatus('idle'), 4000);
@@ -664,6 +672,26 @@ function ContactSection() {
 
   return (
     <section id="contact" className="py-24 relative">
+      {/* Success Modal */}
+      <Dialog open={showModal} onOpenChange={(open) => { setShowModal(open); if (!open) setStatus('idle'); }}>
+        <DialogContent className="sm:max-w-md text-center">
+          <DialogHeader className="items-center">
+            <div className="w-16 h-16 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-4">
+              <CheckCircle2 className="w-8 h-8 text-green-600" />
+            </div>
+            <DialogTitle className="text-xl" style={{ fontFamily: 'Comfortaa, cursive' }}>Thank You!</DialogTitle>
+            <DialogDescription className="text-base text-gray-600 pt-2">
+              Inquiry submitted successfully. We will be in touch shortly.
+            </DialogDescription>
+          </DialogHeader>
+          <Button
+            onClick={() => { setShowModal(false); setStatus('idle'); }}
+            className="mt-4 bg-[#703da0] hover:bg-[#562d80] text-white rounded-full"
+          >
+            Got it
+          </Button>
+        </DialogContent>
+      </Dialog>
       <div className="absolute inset-0 bg-gradient-to-b from-white to-purple-50/50" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <AnimatedSection>
@@ -738,8 +766,6 @@ function ContactSection() {
                   >
                     {status === 'sending' ? (
                       'Sending...'
-                    ) : status === 'sent' ? (
-                      <><CheckCircle2 className="mr-2 w-5 h-5" /> Message Sent Successfully!</>
                     ) : status === 'error' ? (
                       'Something went wrong. Try again.'
                     ) : (
