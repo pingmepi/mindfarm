@@ -1,0 +1,106 @@
+@import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 270 20% 99%;
+    --foreground: 271 30% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 271 30% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 271 30% 15%;
+    --primary: 271 45% 43%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 271 20% 95%;
+    --secondary-foreground: 271 45% 30%;
+    --muted: 271 15% 95%;
+    --muted-foreground: 271 10% 45%;
+    --accent: 271 60% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 271 15% 90%;
+    --input: 271 15% 90%;
+    --ring: 271 45% 43%;
+    --chart-1: 271 45% 43%;
+    --chart-2: 271 60% 60%;
+    --chart-3: 271 30% 30%;
+    --chart-4: 280 50% 55%;
+    --chart-5: 260 40% 50%;
+    --radius: 0.75rem;
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 271 45% 43%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 271 15% 95%;
+    --sidebar-accent-foreground: 271 45% 30%;
+    --sidebar-border: 271 15% 90%;
+    --sidebar-ring: 271 45% 43%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Comfortaa', cursive;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(112, 61, 160, 0.2); }
+  50% { box-shadow: 0 0 40px rgba(112, 61, 160, 0.4); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #703da0 0%, #a855f7 50%, #703da0 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-bg {
+  background: linear-gradient(135deg, #703da0 0%, #562d80 50%, #703da0 100%);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(112, 61, 160, 0.1);
+}
