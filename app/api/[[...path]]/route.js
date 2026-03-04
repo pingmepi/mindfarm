@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server';
 import { MongoClient } from 'mongodb';
 import { v4 as uuidv4 } from 'uuid';
+import { Resend } from 'resend';
 
 const MONGO_URL = process.env.MONGO_URL;
 const DB_NAME = process.env.DB_NAME || 'mindfarm';
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const NOTIFY_EMAIL = 'rafi@mindfarminc.com';
+
+const resend = new Resend(RESEND_API_KEY);
 
 let cachedClient = null;
 
@@ -98,6 +103,55 @@ export async function POST(request) {
       };
 
       await db.collection('inquiries').insertOne(inquiry);
+
+      // Send email notification to Rafi
+      try {
+        await resend.emails.send({
+          from: 'MindFarm Inquiries <onboarding@resend.dev>',
+          to: [NOTIFY_EMAIL],
+          subject: `New Inquiry from ${name} — MindFarm`,
+          html: `
+            <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e5e0ed;">
+              <div style="background: linear-gradient(135deg, #703da0, #562d80); padding: 32px; text-align: center;">
+                <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700;">MindFarm Inc.</h1>
+                <p style="color: #d4b8f0; margin: 8px 0 0; font-size: 14px;">New Inquiry Received</p>
+              </div>
+              <div style="padding: 32px;">
+                <p style="color: #333; font-size: 16px; margin: 0 0 24px;">A new inquiry has been submitted through the MindFarm website:</p>
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="padding: 12px 16px; background: #f8f5fc; border-radius: 8px 8px 0 0; font-weight: 600; color: #703da0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Name</td>
+                    <td style="padding: 12px 16px; background: #f8f5fc; border-radius: 8px 8px 0 0; color: #333; font-size: 15px;">${name}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 16px; font-weight: 600; color: #703da0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Email</td>
+                    <td style="padding: 12px 16px; color: #333; font-size: 15px;"><a href="mailto:${email}" style="color: #703da0; text-decoration: none;">${email}</a></td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 16px; background: #f8f5fc; font-weight: 600; color: #703da0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Company</td>
+                    <td style="padding: 12px 16px; background: #f8f5fc; color: #333; font-size: 15px;">${company || 'Not provided'}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 16px; font-weight: 600; color: #703da0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; vertical-align: top;">Message</td>
+                    <td style="padding: 12px 16px; color: #333; font-size: 15px; line-height: 1.6;">${message}</td>
+                  </tr>
+                </table>
+                <div style="margin-top: 24px; padding: 16px; background: #f0ebf7; border-radius: 8px; border-left: 4px solid #703da0;">
+                  <p style="margin: 0; color: #555; font-size: 13px;">Submitted on <strong>${new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' })}</strong></p>
+                  <p style="margin: 4px 0 0; color: #555; font-size: 13px;">Inquiry ID: <strong>${inquiry.id}</strong></p>
+                </div>
+              </div>
+              <div style="padding: 20px 32px; background: #f8f5fc; text-align: center; border-top: 1px solid #e5e0ed;">
+                <p style="margin: 0; color: #888; font-size: 12px;">MindFarm Inc. — Mindfulness Within. Limitless Beyond.</p>
+              </div>
+            </div>
+          `,
+        });
+        console.log(`Email notification sent for inquiry ${inquiry.id}`);
+      } catch (emailError) {
+        console.error('Failed to send email notification:', emailError);
+        // Don't fail the request if email fails - inquiry is already saved
+      }
 
       return NextResponse.json(
         {

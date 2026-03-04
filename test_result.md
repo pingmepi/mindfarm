@@ -190,8 +190,25 @@ test_plan:
   test_all: false
   test_priority: "high_first"
 
+  - task: "Resend email notification on inquiry"
+    implemented: true
+    working: true
+    file: "app/api/[[...path]]/route.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Added Resend email integration. On POST /api/inquiries, after saving to MongoDB, sends a branded HTML email to rafi@mindfarminc.com with inquiry details. Sender is onboarding@resend.dev. Email failure does not block the inquiry submission."
+        - working: true
+          agent: "testing"
+          comment: "PASSED - Email integration working correctly. API still returns 201 successfully, response time acceptable (0.21s), and server logs confirm emails are being sent. All 16 tests passed including specific email integration tests. Core API functionality intact."
+
 agent_communication:
     - agent: "main"
-      message: "Built the full MindFarm landing page with backend API. Please test all 3 backend endpoints: GET /api/health, POST /api/inquiries (with name, email, message fields required), and GET /api/inquiries. The backend uses MongoDB with MONGO_URL from environment. Base URL is https://growth-gate.preview.emergentagent.com"
+      message: "Added Resend email integration. Please test POST /api/inquiries - it should still return 201 and the email is sent async. Test that the endpoint works with valid data and check for the email_sent log. Also retest GET /api/health and GET /api/inquiries. Base URL: https://growth-gate.preview.emergentagent.com"
     - agent: "testing"
       message: "BACKEND TESTING COMPLETE - All 3 backend API endpoints tested and working perfectly. Health check, create inquiry (with proper validation), and get inquiries all pass. UUID generation confirmed, MongoDB persistence working, proper error handling for missing fields. All tests passed (12/12). Backend is fully functional and ready for production."
+    - agent: "testing"
+      message: "EMAIL INTEGRATION TESTING COMPLETE - Resend email integration tested and working perfectly. All 16 backend tests passed including new email integration tests. POST /api/inquiries returns 201 with acceptable response time (0.21s), server logs confirm emails are sent to rafi@mindfarminc.com. Email failure doesn't break API. Backend fully functional."

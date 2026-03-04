@@ -760,7 +760,7 @@ function ContactSection() {
                   </div>
                   <div>
                     <h4 className="font-bold text-gray-800 mb-1" style={{ fontFamily: 'Comfortaa, cursive' }}>Email Us</h4>
-                    <p className="text-sm text-gray-500">hello@mindfarm.com</p>
+                    <p className="text-sm text-gray-500">rafi@mindfarminc.com</p>
                   </div>
                 </div>
               </div>

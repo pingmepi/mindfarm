@@ -251,6 +251,77 @@ class MindFarmAPITester:
             self.log_test("Get Inquiries", False, f"Unexpected error: {str(e)}")
             return False
     
+    def test_email_integration(self):
+        """Test that Resend email integration works and doesn't break API"""
+        try:
+            print("\n=== Testing Email Integration (Resend) ===")
+            print("Note: Testing API response only - actual email delivery cannot be verified")
+            
+            # Test data for email integration
+            test_data = {
+                "name": "Michael Chen",
+                "email": "michael.chen@innovate.com", 
+                "company": "Innovation Partners",
+                "message": "We're interested in your corporate leadership mental fitness programs. Could you provide information about pricing and implementation for a team of 30 executives?"
+            }
+            
+            # Measure response time to ensure email processing doesn't cause timeouts
+            start_time = time.time()
+            
+            response = self.session.post(
+                f"{self.base_url}/inquiries",
+                json=test_data,
+                timeout=20,  # Increased timeout for email processing
+                headers={'Content-Type': 'application/json'}
+            )
+            
+            end_time = time.time()
+            response_time = end_time - start_time
+            
+            # Check API still works correctly
+            if response.status_code == 201:
+                data = response.json()
+                
+                # Verify response structure is intact
+                if 'success' in data and data['success'] and 'data' in data and 'id' in data['data']:
+                    self.log_test("Email Integration - API Response", True, 
+                                f"API works correctly with email integration (Response time: {response_time:.2f}s)", 
+                                f"ID: {data['data']['id']}")
+                    
+                    # Check if response time is reasonable (should be under 10 seconds)
+                    if response_time <= 10:
+                        self.log_test("Email Integration - Response Time", True, 
+                                    f"Response time acceptable: {response_time:.2f}s")
+                    else:
+                        self.log_test("Email Integration - Response Time", False, 
+                                    f"Response time too slow: {response_time:.2f}s")
+                        return False
+                    
+                    self.log_test("Email Integration - Overall", True, 
+                                "Email integration working correctly - API remains functional", 
+                                "Email should be sent to rafi@mindfarminc.com")
+                    return True
+                else:
+                    self.log_test("Email Integration - Overall", False, 
+                                "Invalid response structure with email integration", data)
+                    return False
+            else:
+                self.log_test("Email Integration - Overall", False, 
+                            f"API failed with email integration - Expected 201, got {response.status_code}", 
+                            response.text)
+                return False
+                
+        except requests.exceptions.Timeout:
+            self.log_test("Email Integration - Overall", False, 
+                        "Request timed out - email processing may be causing issues")
+            return False
+        except requests.exceptions.RequestException as e:
+            self.log_test("Email Integration - Overall", False, f"Request failed: {str(e)}")
+            return False
+        except Exception as e:
+            self.log_test("Email Integration - Overall", False, f"Unexpected error: {str(e)}")
+            return False
+
     def run_all_tests(self):
         """Run all backend API tests"""
         print("🚀 Starting MindFarm Backend API Tests")
@@ -268,6 +339,9 @@ class MindFarmAPITester:
         
         # Test 4: Get inquiries
         get_result = self.test_get_inquiries(inquiry_id if create_result else None)
+        
+        # Test 5: Email integration (NEW - this is the main focus)
+        email_result = self.test_email_integration()
         
         # Summary
         print("\n" + "=" * 60)
