@@ -143,6 +143,7 @@ export async function POST(request) {
           html: `
             <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e5e0ed;">
               <div style="background: linear-gradient(135deg, #703da0, #562d80); padding: 32px; text-align: center;">
+                <img src="https://www.mindfarminc.com/images/logo.png" alt="MindFarm Inc." width="60" height="60" style="display: block; margin: 0 auto 12px; border-radius: 12px;" />
                 <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700;">MindFarm Inc.</h1>
                 <p style="color: #d4b8f0; margin: 8px 0 0; font-size: 14px;">New Inquiry Received</p>
               </div>

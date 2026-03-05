@@ -31,31 +31,34 @@ import {
   X,
   ChevronDown,
   Send,
-  Leaf,
   Mail,
   Phone,
   MapPin,
+  Star,
+  Activity,
+  Globe,
+  ChevronRight,
+  Plus,
+  Minus,
+  Quote,
 } from 'lucide-react';
 
-function useInView(ref) {
+/* ── Scroll animation hook ──────────────────────────── */
+function useInView(ref, threshold = 0.15) {
   const [isInView, setIsInView] = useState(false);
   useEffect(() => {
     if (!ref.current) return;
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-        }
-      },
-      { threshold: 0.15 }
+      ([entry]) => { if (entry.isIntersecting) setIsInView(true); },
+      { threshold }
     );
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, [ref]);
+  }, [ref, threshold]);
   return isInView;
 }
 
-function AnimatedSection({ children, className = '', delay = 0 }) {
+function Reveal({ children, className = '', delay = 0 }) {
   const ref = useRef(null);
   const isInView = useInView(ref);
   return (
@@ -73,88 +76,54 @@ function AnimatedSection({ children, className = '', delay = 0 }) {
   );
 }
 
+/* ── NAV ────────────────────────────────────────────── */
 function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const h = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', h);
+    return () => window.removeEventListener('scroll', h);
   }, []);
 
-  const navLinks = [
+  const links = [
     { name: 'About', href: '#about' },
     { name: 'Programs', href: '#programs' },
     { name: 'Impact', href: '#impact' },
+    { name: 'FAQ', href: '#faq' },
     { name: 'Contact', href: '#contact' },
   ];
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/95 backdrop-blur-md shadow-lg shadow-purple-900/5'
-          : 'bg-transparent'
-      }`}
-    >
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-white/95 backdrop-blur-md shadow-lg shadow-purple-900/5' : 'bg-transparent'}`}>
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           <a href="#" className="flex items-center space-x-2">
-            <div className="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center">
-              <Leaf className="w-6 h-6 text-white" />
+            <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0">
+              <img src="/images/logo.png" alt="MindFarm Inc. logo" className="w-full h-full object-cover" />
             </div>
             <div>
-              <span className="text-xl font-bold tracking-tight" style={{ fontFamily: 'Comfortaa, cursive', color: '#703da0' }}>
-                MindFarm
-              </span>
+              <span className="text-xl font-bold tracking-tight" style={{ fontFamily: 'Comfortaa, cursive', color: '#703da0' }}>MindFarm</span>
               <span className="text-xs block -mt-1 text-gray-500" style={{ fontFamily: 'Comfortaa, cursive' }}>Inc.</span>
             </div>
           </a>
-
           <div className="hidden md:flex items-center space-x-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className="text-sm font-medium text-gray-600 hover:text-[#703da0] transition-colors"
-              >
-                {link.name}
-              </a>
+            {links.map((l) => (
+              <a key={l.name} href={l.href} className="text-sm font-medium text-gray-600 hover:text-[#703da0] transition-colors">{l.name}</a>
             ))}
-            <a href="#contact">
-              <Button className="bg-[#703da0] hover:bg-[#562d80] text-white rounded-full px-6">
-                Get Started
-              </Button>
-            </a>
+            <a href="#contact"><Button className="bg-[#703da0] hover:bg-[#562d80] text-white rounded-full px-6">Book a Session</Button></a>
           </div>
-
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-purple-50 transition-colors"
-            aria-label="Toggle menu"
-          >
-            {isOpen ? <X className="w-6 h-6 text-[#703da0]" /> : <Menu className="w-6 h-6 text-[#703da0]" />}
+          <button onClick={() => setOpen(!open)} className="md:hidden p-2 rounded-lg hover:bg-purple-50" aria-label="Toggle menu">
+            {open ? <X className="w-6 h-6 text-[#703da0]" /> : <Menu className="w-6 h-6 text-[#703da0]" />}
           </button>
         </div>
-
-        {isOpen && (
+        {open && (
           <div className="md:hidden bg-white rounded-2xl shadow-xl p-4 mt-2 mb-4 border border-purple-100">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                className="block py-3 px-4 text-gray-700 hover:text-[#703da0] hover:bg-purple-50 rounded-lg transition-colors"
-              >
-                {link.name}
-              </a>
+            {links.map((l) => (
+              <a key={l.name} href={l.href} onClick={() => setOpen(false)} className="block py-3 px-4 text-gray-700 hover:text-[#703da0] hover:bg-purple-50 rounded-lg transition-colors">{l.name}</a>
             ))}
-            <a href="#contact" onClick={() => setIsOpen(false)}>
-              <Button className="w-full mt-2 bg-[#703da0] hover:bg-[#562d80] text-white rounded-full">
-                Get Started
-              </Button>
-            </a>
+            <a href="#contact" onClick={() => setOpen(false)}><Button className="w-full mt-2 bg-[#703da0] hover:bg-[#562d80] text-white rounded-full">Book a Session</Button></a>
           </div>
         )}
       </nav>
@@ -162,90 +131,76 @@ function Navbar() {
   );
 }
 
+/* ── HERO ───────────────────────────────────────────── */
 function HeroSection() {
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-50 via-white to-purple-50/50" />
-        <div className="absolute top-20 right-0 w-[600px] h-[600px] bg-purple-200/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-300/10 rounded-full blur-3xl" />
-        {/* Decorative pattern */}
-        <div className="absolute inset-0 opacity-[0.02]" style={{ backgroundImage: 'radial-gradient(#703da0 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
-      </div>
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-50 via-white to-purple-50/50" />
+      <div className="absolute top-20 right-0 w-[600px] h-[600px] bg-purple-200/20 rounded-full blur-3xl" />
+      <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-purple-300/10 rounded-full blur-3xl" />
+      <div className="absolute inset-0 opacity-[0.02]" style={{ backgroundImage: 'radial-gradient(#703da0 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div className="space-y-8">
             <div className="inline-flex items-center gap-2 bg-purple-100/60 border border-purple-200/60 rounded-full px-4 py-2 text-sm text-[#703da0] font-medium">
               <Sparkles className="w-4 h-4" />
-              Science-Backed Leadership Development
+              Mental Fitness for Founders & Leadership Teams
             </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight" style={{ fontFamily: 'Comfortaa, cursive' }}>
-              Building the{' '}
-              <span className="gradient-text">Inner Architecture</span>{' '}
-              of Tomorrow&apos;s Leaders
+            <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold leading-[1.1] tracking-tight" style={{ fontFamily: 'Comfortaa, cursive' }}>
+              You built<br />the company.<br />Now build{' '}<em className="gradient-text not-italic">the founder</em><br />who can hold it.
             </h1>
-
-            <p className="text-lg sm:text-xl text-gray-600 leading-relaxed max-w-xl">
-              MindFarm strengthens the inner operating system of emerging leaders and high-potential talent through structured, science-backed mental fitness training.
+            <p className="text-lg text-gray-600 leading-relaxed max-w-xl">
+              Most founders can diagnose the business. Very few have the inner stability to lead it through the hard seasons without reactive decisions, emotional shutdown, or quiet burnout. MindFarm changes that.
             </p>
-
             <div className="flex flex-col sm:flex-row gap-4">
               <a href="#contact">
                 <Button size="lg" className="bg-[#703da0] hover:bg-[#562d80] text-white rounded-full px-8 py-6 text-base shadow-lg shadow-purple-300/30 hover:shadow-purple-400/40 transition-all">
-                  Design Your Pathway
-                  <ArrowRight className="ml-2 w-5 h-5" />
+                  Book a Doorway Session <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
               </a>
-              <a href="#about">
+              <a href="#programs">
                 <Button size="lg" variant="outline" className="rounded-full px-8 py-6 text-base border-purple-200 text-[#703da0] hover:bg-purple-50">
-                  Learn More
-                  <ChevronDown className="ml-2 w-5 h-5" />
+                  See How It Works
                 </Button>
               </a>
             </div>
-
-            <div className="flex items-center gap-8 pt-4">
-              <div className="text-center">
-                <p className="text-2xl font-bold text-[#703da0]" style={{ fontFamily: 'Comfortaa, cursive' }}>90 min</p>
-                <p className="text-xs text-gray-500 mt-1">Doorway Session</p>
-              </div>
-              <Separator orientation="vertical" className="h-10 bg-purple-200" />
-              <div className="text-center">
-                <p className="text-2xl font-bold text-[#703da0]" style={{ fontFamily: 'Comfortaa, cursive' }}>8 Weeks</p>
-                <p className="text-xs text-gray-500 mt-1">Cohort Program</p>
-              </div>
-              <Separator orientation="vertical" className="h-10 bg-purple-200" />
-              <div className="text-center">
-                <p className="text-2xl font-bold text-[#703da0]" style={{ fontFamily: 'Comfortaa, cursive' }}>5x</p>
-                <p className="text-xs text-gray-500 mt-1">Impact Metrics</p>
-              </div>
+            <div className="flex items-center gap-6 sm:gap-8 pt-4">
+              {[
+                { val: '90', label: 'Min Doorway\nSession' },
+                { val: '8wk', label: 'Founder\nCohort' },
+                { val: '6–10', label: 'Max cohort\nsize' },
+                { val: '\uD83C\uDF0D', label: 'Virtual &\nin-person' },
+              ].map((s, i) => (
+                <div key={i} className="flex items-center gap-6 sm:gap-8">
+                  {i > 0 && <Separator orientation="vertical" className="h-10 bg-purple-200" />}
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-[#703da0]" style={{ fontFamily: 'Comfortaa, cursive' }}>{s.val}</p>
+                    <p className="text-xs text-gray-500 mt-1 whitespace-pre-line leading-tight">{s.label}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
           <div className="relative hidden lg:block">
             <div className="relative w-full aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl shadow-purple-300/20 animate-pulse-glow">
-              <img
-                src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=800&h=1000&fit=crop&q=80"
-                alt="Confident executive leader embodying mental fitness and emotional resilience"
-                className="w-full h-full object-cover"
-                loading="eager"
-              />
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=1000&fit=crop&q=80" alt="Focused founder leading with clarity and mental fitness" className="w-full h-full object-cover" loading="eager" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#703da0]/30 via-transparent to-transparent" />
             </div>
-            {/* Floating card */}
-            <div className="absolute -left-8 bottom-20 glass-card rounded-2xl p-4 shadow-xl animate-float">
+            <div className="absolute -left-8 bottom-24 glass-card rounded-2xl p-4 shadow-xl animate-float">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-green-600" />
-                </div>
+                <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center"><Activity className="w-5 h-5 text-[#703da0]" /></div>
                 <div>
-                  <p className="text-sm font-semibold text-gray-800">Emotional Regulation</p>
-                  <p className="text-xs text-green-600 font-medium">+47% Improvement</p>
+                  <p className="text-sm font-semibold text-gray-800">Decision Clarity</p>
+                  <p className="text-xs text-gray-500">Under sustained pressure</p>
                 </div>
               </div>
+            </div>
+            <div className="absolute -right-4 top-16 bg-white rounded-2xl p-4 shadow-xl border border-purple-100">
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Science-backed</p>
+              <p className="text-lg font-bold text-[#703da0]" style={{ fontFamily: 'Comfortaa, cursive' }}>Precision</p>
+              <p className="text-xs text-gray-500">Mental Fitness Training</p>
             </div>
           </div>
         </div>
@@ -254,62 +209,19 @@ function HeroSection() {
   );
 }
 
-function ProblemSection() {
+/* ── TRUST BAR ──────────────────────────────────────── */
+function TrustBar() {
+  const sectors = ['Fintech', 'SaaS', 'HealthTech', 'CleanTech', 'EdTech', 'Consumer'];
   return (
-    <section id="about" className="py-24 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-white via-purple-50/30 to-white" />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <AnimatedSection>
-          <div className="max-w-3xl mx-auto text-center mb-16">
-            <p className="text-sm font-semibold uppercase tracking-widest text-[#703da0] mb-4">The Leadership Challenge</p>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6" style={{ fontFamily: 'Comfortaa, cursive' }}>
-              Potential Without Inner Stability{' '}
-              <span className="gradient-text">Erodes Into Burnout</span>
-            </h2>
-            <p className="text-lg text-gray-600 leading-relaxed">
-              Emerging leaders and high-potential professionals operate under sustained pressure, high responsibility, and accelerated growth. Without inner stability, stress becomes reactivity, and potential erodes into burnout.
-            </p>
-          </div>
-        </AnimatedSection>
-
-        <div className="grid md:grid-cols-3 gap-8">
-          {[
-            {
-              icon: <Zap className="w-7 h-7" />,
-              title: 'Sustained Pressure',
-              description: 'Leaders face relentless demands that strain mental capacity, leading to reactive decisions rather than strategic responses.',
-              color: 'from-red-500 to-orange-500',
-              bgColor: 'bg-red-50',
-            },
-            {
-              icon: <Heart className="w-7 h-7" />,
-              title: 'Emotional Overload',
-              description: 'Without emotional regulation skills, high-stakes environments create chronic stress that diminishes both performance and wellbeing.',
-              color: 'from-amber-500 to-yellow-500',
-              bgColor: 'bg-amber-50',
-            },
-            {
-              icon: <Target className="w-7 h-7" />,
-              title: 'Unrealised Potential',
-              description: 'High-potential talent risks stagnation when inner resources are depleted, turning promising leaders into exhausted performers.',
-              color: 'from-purple-500 to-indigo-500',
-              bgColor: 'bg-purple-50',
-            },
-          ].map((item, i) => (
-            <AnimatedSection key={i} delay={i * 150}>
-              <Card className="group relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 h-full">
-                <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${item.color}`} />
-                <CardContent className="p-8">
-                  <div className={`${item.bgColor} w-14 h-14 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
-                    <div className={`bg-gradient-to-br ${item.color} bg-clip-text text-transparent`}>
-                      {item.icon}
-                    </div>
-                  </div>
-                  <h3 className="text-xl font-bold mb-3" style={{ fontFamily: 'Comfortaa, cursive' }}>{item.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{item.description}</p>
-                </CardContent>
-              </Card>
-            </AnimatedSection>
+    <section className="py-6 border-y border-purple-100 bg-purple-50/30">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+          <span className="text-sm text-gray-500 font-medium mr-2">Founders & teams across</span>
+          {sectors.map((s, i) => (
+            <span key={i} className="flex items-center gap-3 sm:gap-4">
+              {i > 0 && <span className="text-purple-300">·</span>}
+              <span className="text-sm font-semibold text-gray-700">{s}</span>
+            </span>
           ))}
         </div>
       </div>
@@ -317,118 +229,145 @@ function ProblemSection() {
   );
 }
 
-function SolutionSection() {
-  const benefits = [
-    { icon: <Shield className="w-5 h-5" />, text: 'Reduced stress-driven reactivity' },
-    { icon: <Heart className="w-5 h-5" />, text: 'Improved emotional regulation capacity' },
-    { icon: <Eye className="w-5 h-5" />, text: 'Enhanced executive presence' },
-    { icon: <Brain className="w-5 h-5" />, text: 'Greater clarity in decision environments' },
-    { icon: <TrendingUp className="w-5 h-5" />, text: 'Sustainable high-performance capability' },
+/* ── PROBLEM ────────────────────────────────────────── */
+function ProblemSection() {
+  const problems = [
+    {
+      num: '01',
+      title: 'Reactivity in the Room',
+      desc: "You're making 50 decisions a day. When your inner state is dysregulated, those decisions get made from fear, ego, or exhaustion — and your team feels every bit of it.",
+    },
+    {
+      num: '02',
+      title: 'The Loneliness of the Seat',
+      desc: "Founders don't get to fall apart in front of investors, co-founders, or their team. That performance takes a toll that most founders don't address until it becomes a crisis.",
+    },
+    {
+      num: '03',
+      title: 'Identity Entangled with the Company',
+      desc: "When the company struggles, you struggle. That entanglement is one of the biggest performance risks in early-stage companies — and no one's training for it.",
+    },
   ];
 
   return (
-    <section className="py-24 relative overflow-hidden">
-      <div className="absolute inset-0 gradient-bg" />
-      <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(white 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
-
+    <section id="problem" className="py-24 relative">
+      <div className="absolute inset-0 bg-gradient-to-b from-white via-purple-50/20 to-white" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <AnimatedSection>
-            <div className="relative">
-              <div className="rounded-3xl overflow-hidden shadow-2xl">
-                <img
-                  src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&h=600&fit=crop&q=80"
-                  alt="Mindful professional practicing mental fitness in a serene environment"
-                  className="w-full h-[400px] object-cover"
-                  loading="lazy"
-                />
-              </div>
-              <div className="absolute -bottom-6 -right-6 bg-white rounded-2xl p-5 shadow-xl">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                    <Brain className="w-6 h-6 text-[#703da0]" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-gray-800">Mental Fitness</p>
-                    <p className="text-xs text-[#703da0]">Science-Backed Approach</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </AnimatedSection>
-
-          <AnimatedSection delay={200}>
-            <div className="space-y-8">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-widest text-purple-200 mb-4">Our Solution</p>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6" style={{ fontFamily: 'Comfortaa, cursive' }}>
-                  Leadership Mental Fitness
-                </h2>
-                <p className="text-lg text-purple-100 leading-relaxed">
-                  MindFarm strengthens the inner operating system of leaders through structured, science-backed mental fitness training. We develop clarity, emotional regulation, and strategic response under pressure.
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                {benefits.map((benefit, i) => (
-                  <div key={i} className="flex items-center gap-4 group">
-                    <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-purple-200 group-hover:bg-white/20 transition-colors">
-                      {benefit.icon}
-                    </div>
-                    <span className="text-white font-medium">{benefit.text}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </AnimatedSection>
+        <Reveal>
+          <div className="max-w-3xl mx-auto text-center mb-16">
+            <p className="text-sm font-semibold uppercase tracking-widest text-[#703da0] mb-4">The Cost Nobody Puts in the Board Deck</p>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6" style={{ fontFamily: 'Comfortaa, cursive' }}>
+              Scaling fast is easy to celebrate. What it <em className="gradient-text not-italic">costs you internally</em> — nobody talks about.
+            </h2>
+            <p className="text-lg text-gray-600 leading-relaxed">Founders operate under sustained pressure, high responsibility, and accelerated growth. Without inner stability, stress becomes reactivity — and potential erodes into burnout.</p>
+          </div>
+        </Reveal>
+        <div className="grid md:grid-cols-3 gap-8">
+          {problems.map((p, i) => (
+            <Reveal key={i} delay={i * 150}>
+              <Card className="group relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 h-full hover:-translate-y-1">
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#703da0] to-purple-400" />
+                <CardContent className="p-8">
+                  <span className="text-4xl font-bold text-purple-100" style={{ fontFamily: 'Comfortaa, cursive' }}>{p.num}</span>
+                  <h3 className="text-xl font-bold mt-4 mb-3" style={{ fontFamily: 'Comfortaa, cursive' }}>{p.title}</h3>
+                  <p className="text-gray-600 leading-relaxed">{p.desc}</p>
+                </CardContent>
+              </Card>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
+/* ── SOLUTION ───────────────────────────────────────── */
+function SolutionSection() {
+  const outcomes = [
+    { strong: 'Make better decisions under pressure', text: 'Reduce reactive choices driven by stress, ego, or exhaustion.' },
+    { strong: 'Lead your team without performing for them', text: 'Build genuine executive presence rooted in clarity, not anxiety.' },
+    { strong: "Stop the company absorbing your bad days", text: 'Develop emotional regulation that protects your team culture.' },
+    { strong: "Build a company you don't resent in 3 years", text: 'Sustainable high performance starts with inner architecture, not hustle.' },
+  ];
+
+  return (
+    <section id="solution" className="py-24 relative overflow-hidden">
+      <div className="absolute inset-0 gradient-bg" />
+      <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(white 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] border border-white/10 rounded-full" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] border border-white/5 rounded-full" />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <Reveal>
+            <div className="space-y-8">
+              <p className="text-sm font-semibold uppercase tracking-widest text-purple-200">Our Solution</p>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight" style={{ fontFamily: 'Comfortaa, cursive' }}>
+                Mental Fitness for the <em className="not-italic text-purple-200">Founder Operating System</em>
+              </h2>
+              <p className="text-lg text-purple-100 leading-relaxed">
+                MindFarm is not therapy, not generic wellness — it is precision mental fitness for founders who lead under pressure. We strengthen the inner operating system so your outer performance follows.
+              </p>
+              <div className="space-y-5">
+                {outcomes.map((o, i) => (
+                  <div key={i} className="flex items-start gap-4">
+                    <div className="w-3 h-3 mt-2 rounded-full bg-purple-300 flex-shrink-0" />
+                    <div>
+                      <p className="text-white font-semibold">{o.strong}</p>
+                      <p className="text-purple-200 text-sm">{o.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal delay={200}>
+            <div className="relative">
+              <div className="rounded-3xl overflow-hidden shadow-2xl">
+                <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=700&h=900&fit=crop&q=80" alt="Founder in focused flow through mental fitness practice" className="w-full h-[450px] object-cover" loading="lazy" />
+              </div>
+              <div className="absolute -bottom-6 left-6 right-6 bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20">
+                <p className="text-white font-semibold text-center" style={{ fontFamily: 'Comfortaa, cursive' }}>“Mindfulness Within. Limitless Beyond.”</p>
+                <p className="text-purple-200 text-sm text-center mt-1">— MindFarm Inc.</p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── PROGRAMS ───────────────────────────────────────── */
 function ProgramsSection() {
   const programs = [
     {
-      tier: 'Introduction',
-      name: '90-Minute Doorway Session',
-      description: 'Leadership Mental Fitness Introduction — a powerful first experience designed to demonstrate the impact of mental fitness training on leadership performance.',
-      features: [
-        'Interactive leadership assessment',
-        'Core mental fitness principles',
-        'Practical techniques demo',
-        'Personal action framework',
-      ],
-      icon: <Clock className="w-8 h-8" />,
-      highlight: false,
+      badge: 'Introduction',
+      name: 'The Founder Reset',
+      desc: 'A powerful 90-minute session to assess your current inner operating state and experience the MindFarm methodology — no long commitment needed.',
+      features: ['Inner state assessment', 'Core mental fitness principles', 'Practical techniques demo', 'Personal action framework'],
+      cta: 'Book a Session',
+      icon: <Clock className="w-6 h-6" />,
+      featured: false,
     },
     {
-      tier: 'Core Program',
-      name: '8-Week Emerging Leaders Cohort',
-      description: 'A structured leadership development journey designed for measurable impact. This cohort-based program builds deep mental fitness capabilities over eight transformative weeks.',
-      features: [
-        'Weekly structured sessions',
-        'Cohort-based peer learning',
-        'Science-backed curriculum',
-        'Pre/Post impact assessment',
-        'Behavioural shift metrics',
-      ],
-      icon: <Users className="w-8 h-8" />,
-      highlight: true,
+      badge: 'Most Popular',
+      name: 'Founders Cohort',
+      desc: 'An 8-week programme for founders and leadership teams. Small cohorts of 6–10 people built around the specific pressures of scaling companies.',
+      features: ['6–10 person founder cohorts', 'Weekly 90-min sessions (virtual)', 'Science-backed curriculum', 'Pre/post performance benchmarks', 'Behavioural shift measurement'],
+      cta: 'Apply for Cohort',
+      icon: <Users className="w-6 h-6" />,
+      featured: true,
     },
     {
-      tier: 'Advanced',
-      name: 'High-Potential Talent Track',
-      description: 'Curated cohorts for senior high-potential talent requiring deeper development. Advanced modules for leaders ready to operate at the highest levels of mental fitness.',
-      features: [
-        'Curated exclusive cohorts',
-        'Advanced resilience modules',
-        'Executive-level coaching',
-        '1-on-1 mentorship sessions',
-        'Organisational integration',
-      ],
-      icon: <Award className="w-8 h-8" />,
-      highlight: false,
+      badge: 'Advanced',
+      name: 'Leadership Team Intensive',
+      desc: 'For founders who want to extend the work across their senior team. Advanced modules with 1:1 coaching for co-founders and C-suite leaders.',
+      features: ['Curated exclusive cohorts', 'Advanced resilience modules', '1-on-1 co-founder coaching', 'Team culture integration'],
+      cta: 'Get in Touch',
+      icon: <Star className="w-6 h-6" />,
+      featured: false,
     },
   ];
 
@@ -436,66 +375,41 @@ function ProgramsSection() {
     <section id="programs" className="py-24 relative">
       <div className="absolute inset-0 bg-gradient-to-b from-white via-purple-50/20 to-white" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <AnimatedSection>
-          <div className="max-w-3xl mx-auto text-center mb-16">
+        <Reveal>
+          <div className="max-w-xl mx-auto text-center mb-16">
             <p className="text-sm font-semibold uppercase tracking-widest text-[#703da0] mb-4">Program Pathway</p>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6" style={{ fontFamily: 'Comfortaa, cursive' }}>
-              A Structured Journey to{' '}
-              <span className="gradient-text">Mental Fitness</span>
-            </h2>
-            <p className="text-lg text-gray-600">
-              Choose the pathway that fits your organisation&apos;s needs — from introductory sessions to comprehensive leadership development cohorts.
-            </p>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4" style={{ fontFamily: 'Comfortaa, cursive' }}>Choose your<br />entry point</h2>
+            <p className="text-lg text-gray-600">From a focused 90-minute introduction to a full 8-week founder cohort — start where you are.</p>
           </div>
-        </AnimatedSection>
-
+        </Reveal>
         <div className="grid md:grid-cols-3 gap-8">
-          {programs.map((program, i) => (
-            <AnimatedSection key={i} delay={i * 150}>
-              <Card
-                className={`relative overflow-hidden border-0 h-full transition-all duration-300 hover:-translate-y-2 ${
-                  program.highlight
-                    ? 'shadow-2xl shadow-purple-300/30 ring-2 ring-[#703da0]'
-                    : 'shadow-lg hover:shadow-xl'
-                }`}
-              >
-                {program.highlight && (
-                  <div className="absolute top-0 left-0 right-0 bg-[#703da0] text-white text-xs font-semibold text-center py-1.5 uppercase tracking-wider">
-                    Most Popular
+          {programs.map((p, i) => (
+            <Reveal key={i} delay={i * 150}>
+              <Card className={`relative overflow-hidden border-0 h-full transition-all duration-300 hover:-translate-y-2 ${p.featured ? 'shadow-2xl shadow-purple-300/30 ring-2 ring-[#703da0] bg-[#703da0] text-white' : 'shadow-lg hover:shadow-xl'}`}>
+                {p.featured && <div className="absolute top-0 left-0 right-0 bg-purple-900/30 text-white text-xs font-semibold text-center py-1.5 uppercase tracking-wider flex items-center justify-center gap-1"><Star className="w-3 h-3" /> Most Popular</div>}
+                {!p.featured && <div className="absolute top-4 left-6"><span className="text-xs font-semibold uppercase tracking-wider text-[#703da0] bg-purple-100 px-3 py-1 rounded-full">{p.badge}</span></div>}
+                <CardContent className={`p-8 ${p.featured ? 'pt-12' : 'pt-14'}`}>
+                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-6 ${p.featured ? 'bg-white/20 text-white' : 'bg-purple-100 text-[#703da0]'}`}>
+                    {p.icon}
                   </div>
-                )}
-                <CardContent className={`p-8 ${program.highlight ? 'pt-12' : ''}`}>
-                  <div className={`w-16 h-16 rounded-2xl flex items-center justify-center mb-6 ${
-                    program.highlight ? 'bg-[#703da0] text-white' : 'bg-purple-100 text-[#703da0]'
-                  }`}>
-                    {program.icon}
-                  </div>
-                  <p className="text-sm font-semibold text-[#703da0] uppercase tracking-wider mb-2">{program.tier}</p>
-                  <h3 className="text-xl font-bold mb-4" style={{ fontFamily: 'Comfortaa, cursive' }}>{program.name}</h3>
-                  <p className="text-gray-600 mb-6 leading-relaxed text-sm">{program.description}</p>
+                  <h3 className="text-xl font-bold mb-3" style={{ fontFamily: 'Comfortaa, cursive' }}>{p.name}</h3>
+                  <p className={`mb-6 leading-relaxed text-sm ${p.featured ? 'text-purple-100' : 'text-gray-600'}`}>{p.desc}</p>
                   <ul className="space-y-3 mb-8">
-                    {program.features.map((feature, fi) => (
+                    {p.features.map((f, fi) => (
                       <li key={fi} className="flex items-start gap-3">
-                        <CheckCircle2 className="w-5 h-5 text-[#703da0] mt-0.5 flex-shrink-0" />
-                        <span className="text-sm text-gray-700">{feature}</span>
+                        <CheckCircle2 className={`w-4 h-4 mt-0.5 flex-shrink-0 ${p.featured ? 'text-purple-200' : 'text-[#703da0]'}`} />
+                        <span className={`text-sm ${p.featured ? 'text-purple-100' : 'text-gray-700'}`}>{f}</span>
                       </li>
                     ))}
                   </ul>
                   <a href="#contact">
-                    <Button
-                      className={`w-full rounded-full ${
-                        program.highlight
-                          ? 'bg-[#703da0] hover:bg-[#562d80] text-white'
-                          : 'bg-purple-100 text-[#703da0] hover:bg-purple-200'
-                      }`}
-                    >
-                      Learn More
-                      <ArrowRight className="ml-2 w-4 h-4" />
+                    <Button className={`w-full rounded-full ${p.featured ? 'bg-white text-[#703da0] hover:bg-purple-50' : 'bg-purple-100 text-[#703da0] hover:bg-purple-200'}`}>
+                      {p.cta} <ArrowRight className="ml-2 w-4 h-4" />
                     </Button>
                   </a>
                 </CardContent>
               </Card>
-            </AnimatedSection>
+            </Reveal>
           ))}
         </div>
       </div>
@@ -503,14 +417,17 @@ function ProgramsSection() {
   );
 }
 
+/* ── IMPACT ─────────────────────────────────────────── */
 function ImpactSection() {
   const metrics = [
-    { name: 'Perceived Stress Scale', description: 'Pre/post measurement of stress levels', icon: <BarChart3 className="w-6 h-6" /> },
-    { name: 'Emotional Regulation Index', description: 'Capacity for emotional management', icon: <Heart className="w-6 h-6" /> },
-    { name: 'Leadership Confidence Rating', description: 'Self-assessed leadership confidence', icon: <TrendingUp className="w-6 h-6" /> },
-    { name: 'Behavioural Shift Metrics', description: 'Observable behavioural changes', icon: <Target className="w-6 h-6" /> },
-    { name: 'Organisational Feedback', description: 'Integrated 360-degree feedback', icon: <Users className="w-6 h-6" /> },
+    { name: 'Emotional Regulation Capacity', val: '+47%', width: 47 },
+    { name: 'Perceived Stress Reduction', val: '−38%', width: 38 },
+    { name: 'Leadership Confidence', val: '+61%', width: 61 },
+    { name: 'Decision Quality Under Pressure', val: '+54%', width: 54 },
   ];
+
+  const ref = useRef(null);
+  const isInView = useInView(ref, 0.2);
 
   return (
     <section id="impact" className="py-24 relative overflow-hidden">
@@ -518,132 +435,250 @@ function ImpactSection() {
       <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(rgba(112,61,160,0.3) 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <AnimatedSection>
-          <div className="max-w-3xl mx-auto text-center mb-16">
-            <p className="text-sm font-semibold uppercase tracking-widest text-purple-300 mb-4">Measurable Impact</p>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6" style={{ fontFamily: 'Comfortaa, cursive' }}>
-              Impact You Can{' '}
-              <span className="text-purple-300">Measure</span>
-            </h2>
-            <p className="text-lg text-purple-200/80">
-              Our impact is tracked through structured assessment and cohort-level reporting, ensuring transparent and quantifiable results.
-            </p>
-          </div>
-        </AnimatedSection>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-6">
-          {metrics.map((metric, i) => (
-            <AnimatedSection key={i} delay={i * 100}>
-              <div className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 text-center hover:bg-white/10 transition-all duration-300 h-full">
-                <div className="w-14 h-14 mx-auto bg-purple-500/20 rounded-2xl flex items-center justify-center text-purple-300 mb-4 group-hover:scale-110 transition-transform">
-                  {metric.icon}
+        <div ref={ref} className="grid lg:grid-cols-2 gap-16 items-center">
+          {/* Metrics bars */}
+          <Reveal>
+            <div className="space-y-8">
+              {metrics.map((m, i) => (
+                <div key={i}>
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-sm text-purple-200 font-medium">{m.name}</span>
+                    <span className="text-lg font-bold text-white" style={{ fontFamily: 'Comfortaa, cursive' }}>{m.val}</span>
+                  </div>
+                  <div className="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#703da0] to-purple-400 transition-all duration-1000 ease-out"
+                      style={{ width: isInView ? `${m.width}%` : '0%', transitionDelay: `${i * 200}ms` }}
+                    />
+                  </div>
                 </div>
-                <h3 className="text-sm font-bold text-white mb-2" style={{ fontFamily: 'Comfortaa, cursive' }}>{metric.name}</h3>
-                <p className="text-xs text-purple-200/60">{metric.description}</p>
-              </div>
-            </AnimatedSection>
-          ))}
-        </div>
-
-        <AnimatedSection delay={300}>
-          <div className="mt-16 text-center">
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur rounded-full px-6 py-3 text-purple-200">
-              <Sparkles className="w-5 h-5" />
-              <span className="text-sm font-medium">Every programme includes structured pre and post assessment</span>
+              ))}
             </div>
-          </div>
-        </AnimatedSection>
+          </Reveal>
+
+          <Reveal delay={200}>
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-widest text-purple-300 mb-4">Measurable Impact</p>
+              <h2 className="text-3xl sm:text-4xl font-bold text-white mb-6" style={{ fontFamily: 'Comfortaa, cursive' }}>
+                Impact you can<br />actually <em className="not-italic text-purple-300">measure</em>
+              </h2>
+              <p className="text-purple-200/80 leading-relaxed mb-6">
+                Every programme includes structured pre and post assessment using validated psychological measures — not vanity metrics, but real behavioural shift data you can bring to your board.
+              </p>
+              <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-5">
+                <p className="text-sm text-purple-200"><strong className="text-white">How we measure:</strong> All metrics are tracked using validated instruments including the Perceived Stress Scale, Emotional Regulation Index, and self-assessed leadership confidence ratings, collected at programme start and completion.</p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
 }
 
-function WhySection() {
+/* ── TESTIMONIALS ───────────────────────────────────── */
+function TestimonialsSection() {
+  const testimonials = [
+    {
+      text: '“I came in thinking this was mindfulness. I left with a framework for how I handle co-founder conflict, investor calls, and my own inner noise. Completely different from anything I’d tried.”',
+      name: 'Sarah K.',
+      role: 'Founder & CEO, Series A SaaS',
+      initial: 'S',
+    },
+    {
+      text: '“The 8-week cohort changed how our leadership team operates under pressure. We make clearer decisions and our board meetings feel fundamentally different — calmer, more strategic.”',
+      name: 'James T.',
+      role: 'Co-Founder, Fintech (Series B)',
+      initial: 'J',
+    },
+    {
+      text: '“I was burning out quietly and didn’t know it. MindFarm gave me the tools to recognise it earlier and respond differently. Best investment I’ve made in myself as a founder.”',
+      name: 'Amara O.',
+      role: 'Founder, HealthTech (Seed)',
+      initial: 'A',
+    },
+  ];
+
   return (
-    <section className="py-24 relative">
+    <section id="testimonials" className="py-24 relative">
+      <div className="absolute inset-0 bg-gradient-to-b from-white via-purple-50/30 to-white" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="max-w-xl mx-auto text-center mb-16">
+            <p className="text-sm font-semibold uppercase tracking-widest text-[#703da0] mb-4">Founder Stories</p>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold" style={{ fontFamily: 'Comfortaa, cursive' }}>From founders<br />who&apos;ve done the work</h2>
+          </div>
+        </Reveal>
+        <div className="grid md:grid-cols-3 gap-8">
+          {testimonials.map((t, i) => (
+            <Reveal key={i} delay={i * 150}>
+              <Card className="border-0 shadow-lg hover:shadow-xl transition-all h-full">
+                <CardContent className="p-8">
+                  <div className="flex gap-1 mb-4 text-amber-400">
+                    {[...Array(5)].map((_, si) => <Star key={si} className="w-4 h-4 fill-current" />)}
+                  </div>
+                  <p className="text-gray-700 leading-relaxed mb-6 italic">{t.text}</p>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-[#703da0] flex items-center justify-center text-white font-bold text-sm">{t.initial}</div>
+                    <div>
+                      <p className="font-semibold text-sm text-gray-800">{t.name}</p>
+                      <p className="text-xs text-gray-500">{t.role}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── ABOUT / FOUNDER ────────────────────────────────── */
+function AboutSection() {
+  return (
+    <section id="about" className="py-24 relative">
       <div className="absolute inset-0 bg-gradient-to-b from-white via-purple-50/20 to-white" />
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <AnimatedSection>
-            <div className="space-y-8">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-widest text-[#703da0] mb-4">Why MindFarm</p>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6" style={{ fontFamily: 'Comfortaa, cursive' }}>
-                  Where Performance Meets{' '}
-                  <span className="gradient-text">Presence</span>
-                </h2>
-                <p className="text-lg text-gray-600 leading-relaxed mb-8">
-                  MindFarm bridges performance and presence. Founded by Rafi, whose career uniquely combines deep corporate leadership experience with internationally accredited mindfulness training, MindFarm is not therapy, not generic wellness — it is precision mental fitness for people who lead.
-                </p>
+          <Reveal>
+            <div className="relative">
+              <div className="rounded-3xl overflow-hidden shadow-2xl shadow-purple-200/30">
+                <img src="/images/rafi.jpeg" alt="Rafi — Founder of MindFarm Inc., leadership mental fitness trainer" className="w-full h-[520px] object-cover object-top" loading="lazy" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
               </div>
+              <div className="absolute -bottom-4 -right-4 bg-white rounded-2xl p-4 shadow-xl border border-purple-100 flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-purple-200 flex-shrink-0">
+                  <img src="/images/breathworks-badge.jpeg" alt="Breathworks Accredited Teacher badge" className="w-full h-full object-cover" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-gray-800">Internationally Accredited</p>
+                  <p className="text-xs text-gray-500">Mindfulness & Leadership Training</p>
+                </div>
+              </div>
+            </div>
+          </Reveal>
 
-              <div className="grid sm:grid-cols-3 gap-6">
+          <Reveal delay={200}>
+            <div className="space-y-6">
+              <p className="text-sm font-semibold uppercase tracking-widest text-[#703da0]">Why MindFarm</p>
+              <h2 className="text-3xl sm:text-4xl font-bold" style={{ fontFamily: 'Comfortaa, cursive' }}>
+                Built by someone<br />who&apos;s been <em className="gradient-text not-italic">in the room</em>
+              </h2>
+              <p className="text-gray-600 leading-relaxed">
+                MindFarm was founded by Rafi, whose career uniquely combines deep corporate leadership experience with internationally accredited mindfulness training. He understands what it actually feels like to carry responsibility for a team, a P&L, and your own sanity at the same time.
+              </p>
+              <p className="text-gray-600 leading-relaxed">
+                MindFarm sits in the gap nobody else is filling — the space between performance coaching and therapeutic support, designed specifically for people who lead under pressure. Not therapy. Not generic wellness. Precision mental fitness.
+              </p>
+              <p className="text-[#703da0] font-semibold">rafi@mindfarminc.com</p>
+
+              <div className="grid grid-cols-3 gap-6 pt-4">
                 {[
-                  { label: 'Rigour', desc: 'Evidence-based methodology', icon: <Target className="w-6 h-6" /> },
-                  { label: 'Lived Insight', desc: 'Real leadership experience', icon: <Eye className="w-6 h-6" /> },
-                  { label: 'Practical Application', desc: 'Immediately actionable', icon: <Zap className="w-6 h-6" /> },
-                ].map((item, i) => (
-                  <div key={i} className="text-center p-4">
-                    <div className="w-12 h-12 mx-auto bg-purple-100 rounded-2xl flex items-center justify-center text-[#703da0] mb-3">
-                      {item.icon}
-                    </div>
-                    <h4 className="font-bold text-gray-800 mb-1" style={{ fontFamily: 'Comfortaa, cursive' }}>{item.label}</h4>
-                    <p className="text-sm text-gray-500">{item.desc}</p>
+                  { icon: <CheckCircle2 className="w-5 h-5" />, label: 'Rigour', desc: 'Evidence-based methodology' },
+                  { icon: <Users className="w-5 h-5" />, label: 'Lived Insight', desc: 'Real leadership experience' },
+                  { icon: <Zap className="w-5 h-5" />, label: 'Practical', desc: 'Immediately actionable' },
+                ].map((p, i) => (
+                  <div key={i} className="text-center">
+                    <div className="w-10 h-10 mx-auto bg-purple-100 rounded-xl flex items-center justify-center text-[#703da0] mb-2">{p.icon}</div>
+                    <h4 className="font-bold text-sm text-gray-800" style={{ fontFamily: 'Comfortaa, cursive' }}>{p.label}</h4>
+                    <p className="text-xs text-gray-500 mt-1">{p.desc}</p>
                   </div>
                 ))}
               </div>
             </div>
-          </AnimatedSection>
-
-          <AnimatedSection delay={200}>
-            <div className="relative">
-              <div className="rounded-3xl overflow-hidden shadow-2xl shadow-purple-200/30">
-                <img
-                  src="https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?w=800&h=600&fit=crop&q=80"
-                  alt="Professional team collaboration representing leadership development through MindFarm"
-                  className="w-full h-[450px] object-cover"
-                  loading="lazy"
-                />
-              </div>
-              <div className="absolute -top-4 -left-4 bg-[#703da0] text-white rounded-2xl p-5 shadow-xl">
-                <p className="text-2xl font-bold" style={{ fontFamily: 'Comfortaa, cursive' }}>3</p>
-                <p className="text-xs text-purple-200">Core Pillars</p>
-              </div>
-            </div>
-          </AnimatedSection>
+          </Reveal>
         </div>
       </div>
     </section>
   );
 }
 
-function TaglineSection() {
+/* ── FAQ ────────────────────────────────────────────── */
+function FAQSection() {
+  const [openIndex, setOpenIndex] = useState(null);
+  const faqs = [
+    { q: 'Is this therapy?', a: 'No. MindFarm is performance training for your inner operating system — not clinical, not therapeutic, and not a substitute for mental health support. Think of it as precision conditioning: the way elite athletes train the body, we train the mind for leadership performance.' },
+    { q: 'My team is 12 people — is the cohort model right for us?', a: 'Yes. Cohorts work best at 6–10 people, so we can run a dedicated session for your leadership team. Smaller cohorts create tighter peer accountability and deeper psychological safety — which is where the real shifts happen.' },
+    { q: 'How is this different from an executive coach?', a: 'Coaching addresses what you do — strategy, behaviours, decisions. MindFarm addresses the inner state you’re operating from when you do it. Both are valuable, but they work at different levels. Many founders use MindFarm alongside coaching and find the two reinforce each other significantly.' },
+    { q: 'Do I need to commit to the full 8 weeks upfront?', a: 'No. Start with a Doorway Session and decide from there. Most founders who do the 90-minute session choose to continue — not because they’re pushed to, but because they feel the difference. We’d rather earn your commitment than ask for it upfront.' },
+    { q: 'Is this virtual or in-person?', a: 'Both. The standard cohort is delivered virtually — accessible to distributed founding teams globally. We also offer in-person intensives for teams who prefer a full-day immersive format. Available worldwide.' },
+    { q: 'What stage of startup is this best suited for?', a: 'We work best with founders at Series A to Series B — past the initial survival phase but scaling fast enough that inner strain is becoming visible. That said, we’ve worked with pre-seed founders too. The Doorway Session is the right starting point regardless of stage.' },
+  ];
+
   return (
-    <section className="py-20 relative overflow-hidden">
-      <div className="absolute inset-0 bg-purple-50" />
-      <div className="relative max-w-4xl mx-auto px-4 text-center">
-        <AnimatedSection>
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#703da0]/10 mb-8">
-            <Leaf className="w-8 h-8 text-[#703da0]" />
-          </div>
-          <blockquote className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-800 leading-relaxed" style={{ fontFamily: 'Comfortaa, cursive' }}>
-            &ldquo;Mindfulness Within.{' '}
-            <span className="gradient-text">Limitless Beyond.</span>&rdquo;
-          </blockquote>
-          <p className="text-gray-500 mt-6 text-lg">— MindFarm Inc.</p>
-        </AnimatedSection>
+    <section id="faq" className="py-24 relative">
+      <div className="absolute inset-0 bg-gradient-to-b from-white via-purple-50/20 to-white" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-5 gap-16">
+          <Reveal className="lg:col-span-2">
+            <div className="lg:sticky lg:top-28">
+              <p className="text-sm font-semibold uppercase tracking-widest text-[#703da0] mb-4">Common Questions</p>
+              <h2 className="text-3xl sm:text-4xl font-bold mb-4" style={{ fontFamily: 'Comfortaa, cursive' }}>
+                Everything founders ask <em className="gradient-text not-italic">first</em>
+              </h2>
+              <p className="text-gray-600 leading-relaxed mb-6">
+                No jargon, no wellness-speak. Straight answers to the questions founders want answered before committing time and budget.
+              </p>
+              <a href="#contact"><Button className="bg-[#703da0] hover:bg-[#562d80] text-white rounded-full px-6">Still have questions? <ArrowRight className="ml-2 w-4 h-4" /></Button></a>
+            </div>
+          </Reveal>
+
+          <Reveal className="lg:col-span-3" delay={200}>
+            <div className="space-y-3">
+              {faqs.map((faq, i) => (
+                <div key={i} className="bg-white rounded-2xl border border-purple-100 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                  <button
+                    onClick={() => setOpenIndex(openIndex === i ? null : i)}
+                    className="w-full flex items-center justify-between p-6 text-left"
+                  >
+                    <span className="font-semibold text-gray-800 pr-4">{faq.q}</span>
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-colors ${openIndex === i ? 'bg-[#703da0] text-white' : 'bg-purple-100 text-[#703da0]'}`}>
+                      {openIndex === i ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                    </div>
+                  </button>
+                  <div className={`overflow-hidden transition-all duration-300 ${openIndex === i ? 'max-h-96' : 'max-h-0'}`}>
+                    <div className="px-6 pb-6 text-gray-600 leading-relaxed">{faq.a}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
 }
 
+/* ── CTA BAND ───────────────────────────────────────── */
+function CTABand() {
+  return (
+    <section className="py-20 relative overflow-hidden">
+      <div className="absolute inset-0 gradient-bg" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-400/20 rounded-full blur-3xl" />
+      <div className="relative max-w-3xl mx-auto px-4 text-center">
+        <Reveal>
+          <p className="text-sm font-semibold uppercase tracking-widest text-purple-200 mb-4">Start Here</p>
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6" style={{ fontFamily: 'Comfortaa, cursive' }}>
+            Start with 90 minutes.<br />See what changes.
+          </h2>
+          <p className="text-purple-100 text-lg leading-relaxed mb-8">
+            The Founder Reset is a focused, no-commitment entry point. Experience the methodology, get an inner state assessment, and leave with a personal action framework.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="#contact"><Button size="lg" className="bg-white text-[#703da0] hover:bg-purple-50 rounded-full px-8 py-6 text-base font-semibold">Book a Doorway Session <ArrowRight className="ml-2 w-5 h-5" /></Button></a>
+            <a href="#programs"><Button size="lg" variant="outline" className="rounded-full px-8 py-6 text-base border-white/30 text-white hover:bg-white/10">Explore All Programs</Button></a>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ── CONTACT ────────────────────────────────────────── */
 function ContactSection() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    company: '',
-    message: '',
-  });
+  const [formData, setFormData] = useState({ firstName: '', lastName: '', email: '', company: '', interest: '', message: '' });
   const [status, setStatus] = useState('idle');
   const [showModal, setShowModal] = useState(false);
 
@@ -654,11 +689,16 @@ function ContactSection() {
       const res = await fetch('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          name: `${formData.firstName} ${formData.lastName}`.trim(),
+          email: formData.email,
+          company: formData.company,
+          message: `[Interest: ${formData.interest || 'Not specified'}] ${formData.message}`.trim(),
+        }),
       });
       if (res.ok) {
         setStatus('sent');
-        setFormData({ name: '', email: '', company: '', message: '' });
+        setFormData({ firstName: '', lastName: '', email: '', company: '', interest: '', message: '' });
         setShowModal(true);
       } else {
         setStatus('error');
@@ -672,6 +712,8 @@ function ContactSection() {
 
   return (
     <section id="contact" className="py-24 relative">
+      <div className="absolute inset-0 bg-gradient-to-b from-white to-purple-50/50" />
+
       {/* Success Modal */}
       <Dialog open={showModal} onOpenChange={(open) => { setShowModal(open); if (!open) setStatus('idle'); }}>
         <DialogContent className="sm:max-w-md text-center">
@@ -684,157 +726,100 @@ function ContactSection() {
               Inquiry submitted successfully. We will be in touch shortly.
             </DialogDescription>
           </DialogHeader>
-          <Button
-            onClick={() => { setShowModal(false); setStatus('idle'); }}
-            className="mt-4 bg-[#703da0] hover:bg-[#562d80] text-white rounded-full"
-          >
-            Got it
-          </Button>
+          <Button onClick={() => { setShowModal(false); setStatus('idle'); }} className="mt-4 bg-[#703da0] hover:bg-[#562d80] text-white rounded-full">Got it</Button>
         </DialogContent>
       </Dialog>
-      <div className="absolute inset-0 bg-gradient-to-b from-white to-purple-50/50" />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <AnimatedSection>
-          <div className="max-w-3xl mx-auto text-center mb-16">
-            <p className="text-sm font-semibold uppercase tracking-widest text-[#703da0] mb-4">Get In Touch</p>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6" style={{ fontFamily: 'Comfortaa, cursive' }}>
-              Let&apos;s Design a Mental Fitness{' '}
-              <span className="gradient-text">Pathway</span> for Your Leaders
-            </h2>
-            <p className="text-lg text-gray-600">
-              Ready to invest in the inner architecture of your emerging leaders? Reach out to discuss how MindFarm can support your organisation.
-            </p>
-          </div>
-        </AnimatedSection>
 
-        <div className="grid lg:grid-cols-5 gap-12">
-          <AnimatedSection className="lg:col-span-3">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-2 gap-16">
+          <Reveal>
+            <div className="space-y-6">
+              <p className="text-sm font-semibold uppercase tracking-widest text-[#703da0]">Get In Touch</p>
+              <h2 className="text-3xl sm:text-4xl font-bold" style={{ fontFamily: 'Comfortaa, cursive' }}>
+                Let&apos;s design your<br /><em className="gradient-text not-italic">mental fitness pathway</em>
+              </h2>
+              <p className="text-gray-600 leading-relaxed">
+                Ready to invest in the inner architecture of your founders and leadership team? Reach out to explore which pathway fits your stage and needs.
+              </p>
+              <div className="space-y-5 pt-2">
+                {[
+                  { icon: <Mail className="w-5 h-5" />, label: 'Email', val: 'rafi@mindfarminc.com' },
+                  { icon: <Clock className="w-5 h-5" />, label: 'Discovery Call', val: 'Schedule via email' },
+                  { icon: <MapPin className="w-5 h-5" />, label: 'Location', val: 'Worldwide — virtual & in-person' },
+                ].map((d, i) => (
+                  <div key={i} className="flex items-center gap-4">
+                    <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center text-[#703da0] flex-shrink-0">{d.icon}</div>
+                    <div>
+                      <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider">{d.label}</p>
+                      <p className="text-sm text-gray-700 font-medium">{d.val}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal delay={200}>
             <Card className="border-0 shadow-xl">
               <CardContent className="p-8">
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid sm:grid-cols-2 gap-6">
+                <p className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-6">Send an Enquiry</p>
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
-                      <Input
-                        id="name"
-                        required
-                        placeholder="Your name"
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="rounded-xl border-purple-200 focus:border-[#703da0] focus:ring-[#703da0]"
-                      />
+                      <label className="block text-sm font-medium text-gray-700 mb-1.5">First Name</label>
+                      <Input required placeholder="Alex" value={formData.firstName} onChange={(e) => setFormData({ ...formData, firstName: e.target.value })} className="rounded-xl border-purple-200 focus:border-[#703da0] focus:ring-[#703da0]" />
                     </div>
                     <div>
-                      <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                      <Input
-                        id="email"
-                        type="email"
-                        required
-                        placeholder="you@company.com"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="rounded-xl border-purple-200 focus:border-[#703da0] focus:ring-[#703da0]"
-                      />
+                      <label className="block text-sm font-medium text-gray-700 mb-1.5">Last Name</label>
+                      <Input required placeholder="Chen" value={formData.lastName} onChange={(e) => setFormData({ ...formData, lastName: e.target.value })} className="rounded-xl border-purple-200 focus:border-[#703da0] focus:ring-[#703da0]" />
                     </div>
                   </div>
                   <div>
-                    <label htmlFor="company" className="block text-sm font-medium text-gray-700 mb-2">Company</label>
-                    <Input
-                      id="company"
-                      placeholder="Your company name"
-                      value={formData.company}
-                      onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                      className="rounded-xl border-purple-200 focus:border-[#703da0] focus:ring-[#703da0]"
-                    />
+                    <label className="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
+                    <Input type="email" required placeholder="alex@yourcompany.com" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="rounded-xl border-purple-200 focus:border-[#703da0] focus:ring-[#703da0]" />
                   </div>
                   <div>
-                    <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">Message</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1.5">Company & Stage</label>
+                    <Input placeholder="e.g. AcmeCo — Series A" value={formData.company} onChange={(e) => setFormData({ ...formData, company: e.target.value })} className="rounded-xl border-purple-200 focus:border-[#703da0] focus:ring-[#703da0]" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1.5">I&apos;m interested in</label>
+                    <select
+                      value={formData.interest}
+                      onChange={(e) => setFormData({ ...formData, interest: e.target.value })}
+                      className="w-full rounded-xl border border-purple-200 px-4 py-2.5 text-sm focus:outline-none focus:border-[#703da0] focus:ring-1 focus:ring-[#703da0] bg-white text-gray-700"
+                    >
+                      <option value="">Select a programme...</option>
+                      <option>The Founder Reset (90 min)</option>
+                      <option>Founders Cohort (8 weeks)</option>
+                      <option>Leadership Team Intensive</option>
+                      <option>Not sure yet — let&apos;s talk</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1.5">Message (optional)</label>
                     <textarea
-                      id="message"
-                      rows={4}
-                      required
-                      placeholder="Tell us about your leadership development needs..."
+                      rows={3}
+                      placeholder="Tell us a bit about your situation or what you're hoping to work on..."
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                       className="w-full rounded-xl border border-purple-200 px-4 py-3 text-sm focus:outline-none focus:border-[#703da0] focus:ring-1 focus:ring-[#703da0] resize-none"
                     />
                   </div>
-                  <Button
-                    type="submit"
-                    disabled={status === 'sending'}
-                    className="w-full bg-[#703da0] hover:bg-[#562d80] text-white rounded-full py-6 text-base shadow-lg shadow-purple-300/30"
-                  >
-                    {status === 'sending' ? (
-                      'Sending...'
-                    ) : status === 'error' ? (
-                      'Something went wrong. Try again.'
-                    ) : (
-                      <><Send className="mr-2 w-5 h-5" /> Send Inquiry</>
-                    )}
+                  <Button type="submit" disabled={status === 'sending'} className="w-full bg-[#703da0] hover:bg-[#562d80] text-white rounded-full py-6 text-sm font-semibold shadow-lg shadow-purple-300/30">
+                    {status === 'sending' ? 'Sending...' : status === 'error' ? 'Something went wrong. Try again.' : <>Send Enquiry <ArrowRight className="ml-2 w-4 h-4" /></>}
                   </Button>
                 </form>
               </CardContent>
             </Card>
-          </AnimatedSection>
-
-          <AnimatedSection className="lg:col-span-2" delay={200}>
-            <div className="space-y-8">
-              <div className="glass-card rounded-2xl p-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Mail className="w-6 h-6 text-[#703da0]" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-800 mb-1" style={{ fontFamily: 'Comfortaa, cursive' }}>Email Us</h4>
-                    <p className="text-sm text-gray-500">rafi@mindfarminc.com</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="glass-card rounded-2xl p-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Phone className="w-6 h-6 text-[#703da0]" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-800 mb-1" style={{ fontFamily: 'Comfortaa, cursive' }}>Call Us</h4>
-                    <p className="text-sm text-gray-500">Schedule a discovery call</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="glass-card rounded-2xl p-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-6 h-6 text-[#703da0]" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-800 mb-1" style={{ fontFamily: 'Comfortaa, cursive' }}>Location</h4>
-                    <p className="text-sm text-gray-500">Available worldwide — virtual and in-person</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-gradient-to-br from-[#703da0] to-[#562d80] rounded-2xl p-6 text-white">
-                <h4 className="font-bold mb-2" style={{ fontFamily: 'Comfortaa, cursive' }}>Start with a Doorway Session</h4>
-                <p className="text-sm text-purple-200 mb-4">
-                  Experience the power of mental fitness training in a focused 90-minute introductory session.
-                </p>
-                <a href="#contact">
-                  <Button variant="secondary" className="rounded-full bg-white text-[#703da0] hover:bg-purple-50">
-                    Book a Session
-                    <ArrowRight className="ml-2 w-4 h-4" />
-                  </Button>
-                </a>
-              </div>
-            </div>
-          </AnimatedSection>
+          </Reveal>
         </div>
       </div>
     </section>
   );
 }
 
+/* ── FOOTER ─────────────────────────────────────────── */
 function Footer() {
   return (
     <footer className="bg-gray-900 text-white py-16">
@@ -842,68 +827,81 @@ function Footer() {
         <div className="grid md:grid-cols-4 gap-12">
           <div className="md:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#703da0] flex items-center justify-center">
-                <Leaf className="w-6 h-6 text-white" />
-              </div>
+              <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0"><img src="/images/logo.png" alt="MindFarm Inc. logo" className="w-full h-full object-cover" /></div>
               <span className="text-xl font-bold" style={{ fontFamily: 'Comfortaa, cursive' }}>MindFarm Inc.</span>
             </div>
-            <p className="text-gray-400 text-sm leading-relaxed max-w-md mb-4">
-              Building the inner architecture of emerging leaders and high-potential talent. Mindfulness Within. Limitless Beyond.
-            </p>
-            <p className="text-gray-500 text-xs">
-              Leadership Mental Fitness & Emotional Resilience
-            </p>
+            <p className="text-gray-400 text-sm leading-relaxed max-w-md mb-4">Precision mental fitness for founders who lead under pressure. Mindfulness Within. Limitless Beyond.</p>
+            <p className="text-gray-500 text-sm">rafi@mindfarminc.com</p>
           </div>
-
           <div>
             <h4 className="font-semibold mb-4 text-sm uppercase tracking-wider" style={{ fontFamily: 'Comfortaa, cursive' }}>Programs</h4>
             <ul className="space-y-3">
-              <li><a href="#programs" className="text-gray-400 hover:text-white text-sm transition-colors">Doorway Session</a></li>
-              <li><a href="#programs" className="text-gray-400 hover:text-white text-sm transition-colors">8-Week Cohort</a></li>
-              <li><a href="#programs" className="text-gray-400 hover:text-white text-sm transition-colors">Advanced Track</a></li>
+              <li><a href="#programs" className="text-gray-400 hover:text-white text-sm transition-colors">The Founder Reset</a></li>
+              <li><a href="#programs" className="text-gray-400 hover:text-white text-sm transition-colors">Founders Cohort</a></li>
+              <li><a href="#programs" className="text-gray-400 hover:text-white text-sm transition-colors">Leadership Intensive</a></li>
               <li><a href="#impact" className="text-gray-400 hover:text-white text-sm transition-colors">Impact Framework</a></li>
             </ul>
           </div>
-
           <div>
             <h4 className="font-semibold mb-4 text-sm uppercase tracking-wider" style={{ fontFamily: 'Comfortaa, cursive' }}>Company</h4>
             <ul className="space-y-3">
-              <li><a href="#about" className="text-gray-400 hover:text-white text-sm transition-colors">About Us</a></li>
+              <li><a href="#about" className="text-gray-400 hover:text-white text-sm transition-colors">About Rafi</a></li>
+              <li><a href="#faq" className="text-gray-400 hover:text-white text-sm transition-colors">FAQ</a></li>
               <li><a href="#contact" className="text-gray-400 hover:text-white text-sm transition-colors">Contact</a></li>
               <li><a href="#" className="text-gray-400 hover:text-white text-sm transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="text-gray-400 hover:text-white text-sm transition-colors">Terms of Service</a></li>
             </ul>
           </div>
         </div>
-
         <Separator className="my-8 bg-gray-800" />
-
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-          <p className="text-gray-500 text-sm">
-            &copy; {new Date().getFullYear()} MindFarm Inc. All rights reserved.
-          </p>
-          <p className="text-gray-600 text-xs">
-            Precision Mental Fitness for People Who Lead
-          </p>
+          <p className="text-gray-500 text-sm">&copy; {new Date().getFullYear()} MindFarm Inc. All rights reserved.</p>
+          <p className="text-gray-600 text-xs">Precision Mental Fitness for Founders Who Lead</p>
         </div>
       </div>
     </footer>
   );
 }
 
+/* ── WHATSAPP FLOATING BUTTON ──────────────────────── */
+function WhatsAppButton() {
+  const phone = '919717397595';
+  const message = encodeURIComponent('Hi Rafi, I am interested in learning more about the program.');
+  const url = `https://wa.me/${phone}?text=${message}`;
+
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat on WhatsApp"
+      className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#25D366] rounded-full flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-300 group"
+    >
+      <svg viewBox="0 0 32 32" className="w-7 h-7 fill-white">
+        <path d="M16.004 0h-.008C7.174 0 0 7.176 0 16.004c0 3.5 1.132 6.742 3.052 9.376L1.056 31.2l6.012-1.97A15.91 15.91 0 0016.004 32C24.826 32 32 24.826 32 16.004 32 7.176 24.826 0 16.004 0zm9.34 22.614c-.39 1.1-2.278 2.106-3.178 2.174-.9.068-1.736.404-5.852-1.218-4.962-1.952-8.102-7.028-8.348-7.354-.244-.326-2.002-2.664-2.002-5.082s1.266-3.604 1.716-4.098c.45-.494 0.982-.618 1.31-.618.326 0 .654.002.94.018.302.014.708-.114 1.108.846.404.974 1.374 3.358 1.496 3.604.122.244.204.53.04.856-.162.326-.244.53-.488.816-.244.286-.514.64-.734.858-.244.244-.498.51-.214.998.286.49 1.27 2.094 2.726 3.392 1.872 1.668 3.45 2.184 3.938 2.428.49.244.776.204 1.062-.122.286-.326 1.226-1.43 1.552-1.924.326-.494.654-.408 1.1-.244.45.164 2.83 1.336 3.316 1.58.488.244.814.366.936.568.122.204.122 1.166-.268 2.266z"/>
+      </svg>
+      <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white animate-pulse" />
+    </a>
+  );
+}
+
+/* ── APP ────────────────────────────────────────────── */
 export default function App() {
   return (
     <main>
       <Navbar />
       <HeroSection />
+      <TrustBar />
       <ProblemSection />
       <SolutionSection />
       <ProgramsSection />
       <ImpactSection />
-      <WhySection />
-      <TaglineSection />
+      <TestimonialsSection />
+      <AboutSection />
+      <FAQSection />
+      <CTABand />
       <ContactSection />
       <Footer />
+      <WhatsAppButton />
     </main>
   );
 }
