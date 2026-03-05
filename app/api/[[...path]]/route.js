@@ -7,7 +7,10 @@ const DB_NAME = process.env.DB_NAME || 'mindfarm';
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const NOTIFY_EMAIL = 'rafi@mindfarminc.com';
 
-const resend = new Resend(RESEND_API_KEY);
+function getResend() {
+  if (!RESEND_API_KEY) return null;
+  return new Resend(RESEND_API_KEY);
+}
 
 let cachedClient = null;
 let dbAvailable = true;
@@ -135,7 +138,11 @@ export async function POST(request) {
       }
 
       // Send email notification to Rafi — this is the critical path
+      const resend = getResend();
       try {
+        if (!resend) {
+          console.warn('RESEND_API_KEY not set — skipping email notification');
+        } else {
         await resend.emails.send({
           from: 'MindFarm Inquiries <onboarding@resend.dev>',
           to: [NOTIFY_EMAIL],
@@ -179,6 +186,7 @@ export async function POST(request) {
           `,
         });
         console.log(`Email notification sent for inquiry ${inquiry.id}`);
+        }
       } catch (emailError) {
         console.error('Failed to send email notification:', emailError);
         // Don't fail the request if email fails - inquiry is already saved
