@@ -559,55 +559,106 @@ function ImpactSection() {
 }
 
 function WhySection() {
-  return (
-    <section className="py-24 relative">
-      <div className="absolute inset-0 bg-gradient-to-b from-white via-purple-50/20 to-white" />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <AnimatedSection>
-            <div className="space-y-8">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-widest text-[#703da0] mb-4">Why MindFarm</p>
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6" style={{ fontFamily: 'Comfortaa, cursive' }}>
-                  Where Performance Meets{' '}
-                  <span className="gradient-text">Presence</span>
-                </h2>
-                <p className="text-lg text-gray-600 leading-relaxed mb-8">
-                  MindFarm bridges performance and presence. Founded by Rafi, whose career uniquely combines deep corporate leadership experience with internationally accredited mindfulness training, MindFarm is not therapy, not generic wellness — it is precision mental fitness for people who lead.
-                </p>
-              </div>
+  const edges = [
+    {
+      icon: <Award className="w-5 h-5" />,
+      title: 'Exclusive Accreditation',
+      desc: 'The only Teacher Trainer from Breathworks UK currently practicing in India.',
+    },
+    {
+      icon: <Sparkles className="w-5 h-5" />,
+      title: 'Masterful Lineage',
+      desc: 'A dedicated student of His Eminence Mingyur Rinpoche, bringing profound depth and clarity to every session.',
+    },
+    {
+      icon: <TrendingUp className="w-5 h-5" />,
+      title: 'Corporate Native',
+      desc: 'Deep expertise with large MNCs for over 2 decades across the entire value chain — R&D, Brand, Sales, and GTM strategy.',
+    },
+    {
+      icon: <Target className="w-5 h-5" />,
+      title: 'High-Performance Roots',
+      desc: 'A former professional-level cricketer who understands the discipline required to win under pressure.',
+    },
+    {
+      icon: <Zap className="w-5 h-5" />,
+      title: 'Strategic Simplicity',
+      desc: 'A gifted communicator who makes the most complex mental and business subjects easy to understand and execute.',
+    },
+  ];
 
-              <div className="grid sm:grid-cols-3 gap-6">
-                {[
-                  { label: 'Rigour', desc: 'Evidence-based methodology', icon: <Target className="w-6 h-6" /> },
-                  { label: 'Lived Insight', desc: 'Real leadership experience', icon: <Eye className="w-6 h-6" /> },
-                  { label: 'Practical Application', desc: 'Immediately actionable', icon: <Zap className="w-6 h-6" /> },
-                ].map((item, i) => (
-                  <div key={i} className="text-center p-4">
-                    <div className="w-12 h-12 mx-auto bg-purple-100 rounded-2xl flex items-center justify-center text-[#703da0] mb-3">
-                      {item.icon}
-                    </div>
-                    <h4 className="font-bold text-gray-800 mb-1" style={{ fontFamily: 'Comfortaa, cursive' }}>{item.label}</h4>
-                    <p className="text-sm text-gray-500">{item.desc}</p>
-                  </div>
-                ))}
+  return (
+    <section id="founder" className="py-24 relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-white via-purple-50/30 to-white" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AnimatedSection>
+          <div className="max-w-3xl mx-auto text-center mb-16">
+            <p className="text-sm font-semibold uppercase tracking-widest text-[#703da0] mb-4">Meet Your Trainer</p>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6" style={{ fontFamily: 'Comfortaa, cursive' }}>
+              Where Performance Meets{' '}
+              <span className="gradient-text">Presence</span>
+            </h2>
+          </div>
+        </AnimatedSection>
+
+        <div className="grid lg:grid-cols-2 gap-16 items-start">
+          {/* Rafi Image + Badge */}
+          <AnimatedSection>
+            <div className="relative">
+              <div className="rounded-3xl overflow-hidden shadow-2xl shadow-purple-200/30 animate-pulse-glow">
+                <img
+                  src="/images/rafi.jpeg"
+                  alt="Rafi — Founder of MindFarm Inc., leadership mental fitness trainer and Breathworks accredited teacher"
+                  className="w-full h-[520px] object-cover object-top"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#703da0]/40 via-transparent to-transparent" />
+              </div>
+              {/* Name overlay */}
+              <div className="absolute bottom-6 left-6 right-6">
+                <div className="glass-card rounded-2xl p-5 shadow-xl backdrop-blur-md bg-white/80">
+                  <p className="text-xl font-bold text-gray-900" style={{ fontFamily: 'Comfortaa, cursive' }}>Rafi</p>
+                  <p className="text-sm text-[#703da0] font-medium">Founder, MindFarm Inc.</p>
+                </div>
+              </div>
+              {/* Breathworks badge */}
+              <div className="absolute -top-4 -right-4 w-24 h-24 rounded-full overflow-hidden shadow-xl border-4 border-white">
+                <img
+                  src="/images/breathworks-badge.jpeg"
+                  alt="Breathworks Accredited Teacher certification badge"
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
               </div>
             </div>
           </AnimatedSection>
 
+          {/* Bio + Edge points */}
           <AnimatedSection delay={200}>
-            <div className="relative">
-              <div className="rounded-3xl overflow-hidden shadow-2xl shadow-purple-200/30">
-                <img
-                  src="https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?w=800&h=600&fit=crop&q=80"
-                  alt="Professional team collaboration representing leadership development through MindFarm"
-                  className="w-full h-[450px] object-cover"
-                  loading="lazy"
-                />
+            <div className="space-y-8">
+              <div>
+                <p className="text-lg text-gray-600 leading-relaxed">
+                  Rafi works at the intersection of high-growth business strategy and mental mastery. He helps startup founders and builders master the internal mechanics required to scale sustainable, high-performing organizations.
+                </p>
               </div>
-              <div className="absolute -top-4 -left-4 bg-[#703da0] text-white rounded-2xl p-5 shadow-xl">
-                <p className="text-2xl font-bold" style={{ fontFamily: 'Comfortaa, cursive' }}>3</p>
-                <p className="text-xs text-purple-200">Core Pillars</p>
+
+              <div>
+                <h3 className="text-xl font-bold mb-6 text-gray-800" style={{ fontFamily: 'Comfortaa, cursive' }}>
+                  The Rafi <span className="gradient-text">Edge</span>
+                </h3>
+                <div className="space-y-4">
+                  {edges.map((edge, i) => (
+                    <div key={i} className="group flex items-start gap-4 p-4 rounded-2xl hover:bg-purple-50/60 transition-colors">
+                      <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center text-[#703da0] flex-shrink-0 group-hover:bg-[#703da0] group-hover:text-white transition-colors">
+                        {edge.icon}
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-gray-800 mb-1 text-sm" style={{ fontFamily: 'Comfortaa, cursive' }}>{edge.title}</h4>
+                        <p className="text-sm text-gray-600 leading-relaxed">{edge.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </AnimatedSection>
