@@ -31,7 +31,6 @@ import {
   X,
   ChevronDown,
   Send,
-  Leaf,
   Mail,
   Phone,
   MapPin,
@@ -101,8 +100,8 @@ function Navbar() {
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           <a href="#" className="flex items-center space-x-2">
-            <div className="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center">
-              <Leaf className="w-6 h-6 text-white" />
+            <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0">
+              <img src="/images/logo.png" alt="MindFarm Inc. logo" className="w-full h-full object-cover" />
             </div>
             <div>
               <span className="text-xl font-bold tracking-tight" style={{ fontFamily: 'Comfortaa, cursive', color: '#703da0' }}>MindFarm</span>
@@ -828,7 +827,7 @@ function Footer() {
         <div className="grid md:grid-cols-4 gap-12">
           <div className="md:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#703da0] flex items-center justify-center"><Leaf className="w-6 h-6 text-white" /></div>
+              <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0"><img src="/images/logo.png" alt="MindFarm Inc. logo" className="w-full h-full object-cover" /></div>
               <span className="text-xl font-bold" style={{ fontFamily: 'Comfortaa, cursive' }}>MindFarm Inc.</span>
             </div>
             <p className="text-gray-400 text-sm leading-relaxed max-w-md mb-4">Precision mental fitness for founders who lead under pressure. Mindfulness Within. Limitless Beyond.</p>
@@ -863,6 +862,28 @@ function Footer() {
   );
 }
 
+/* ── WHATSAPP FLOATING BUTTON ──────────────────────── */
+function WhatsAppButton() {
+  const phone = '919717397595';
+  const message = encodeURIComponent('Hi Rafi, I am interested in learning more about the program.');
+  const url = `https://wa.me/${phone}?text=${message}`;
+
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat on WhatsApp"
+      className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#25D366] rounded-full flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-300 group"
+    >
+      <svg viewBox="0 0 32 32" className="w-7 h-7 fill-white">
+        <path d="M16.004 0h-.008C7.174 0 0 7.176 0 16.004c0 3.5 1.132 6.742 3.052 9.376L1.056 31.2l6.012-1.97A15.91 15.91 0 0016.004 32C24.826 32 32 24.826 32 16.004 32 7.176 24.826 0 16.004 0zm9.34 22.614c-.39 1.1-2.278 2.106-3.178 2.174-.9.068-1.736.404-5.852-1.218-4.962-1.952-8.102-7.028-8.348-7.354-.244-.326-2.002-2.664-2.002-5.082s1.266-3.604 1.716-4.098c.45-.494 0.982-.618 1.31-.618.326 0 .654.002.94.018.302.014.708-.114 1.108.846.404.974 1.374 3.358 1.496 3.604.122.244.204.53.04.856-.162.326-.244.53-.488.816-.244.286-.514.64-.734.858-.244.244-.498.51-.214.998.286.49 1.27 2.094 2.726 3.392 1.872 1.668 3.45 2.184 3.938 2.428.49.244.776.204 1.062-.122.286-.326 1.226-1.43 1.552-1.924.326-.494.654-.408 1.1-.244.45.164 2.83 1.336 3.316 1.58.488.244.814.366.936.568.122.204.122 1.166-.268 2.266z"/>
+      </svg>
+      <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white animate-pulse" />
+    </a>
+  );
+}
+
 /* ── APP ────────────────────────────────────────────── */
 export default function App() {
   return (
@@ -880,6 +901,7 @@ export default function App() {
       <CTABand />
       <ContactSection />
       <Footer />
+      <WhatsAppButton />
     </main>
   );
 }

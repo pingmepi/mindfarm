@@ -1,8 +1,11 @@
 import './globals.css';
 
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://mindfarm.com'),
-  title: 'MindFarm Inc. | Mental Fitness for Founders & Leadership Teams',
+  metadataBase: new URL('https://www.mindfarminc.com'),
+  title: {
+    default: 'MindFarm Inc. | Mental Fitness for Founders & Leadership Teams',
+    template: '%s | MindFarm Inc.',
+  },
   description: 'You built the company. Now build the founder who can hold it. MindFarm delivers precision mental fitness training for founders and leadership teams operating under sustained pressure.',
   keywords: [
     'mental fitness for founders',
@@ -38,16 +41,16 @@ export const metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: '/',
+    url: 'https://www.mindfarminc.com',
     siteName: 'MindFarm Inc.',
     title: 'MindFarm Inc. | Mental Fitness for Founders',
     description: 'Precision mental fitness for founders who lead under pressure. Science-backed training for clarity, emotional regulation, and sustainable high performance.',
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&h=630&fit=crop',
+        url: '/images/logo.png',
         width: 1200,
-        height: 630,
-        alt: 'MindFarm - Mental Fitness for Founders',
+        height: 1200,
+        alt: 'MindFarm Inc. - Mental Fitness for Founders',
       },
     ],
   },
@@ -55,11 +58,16 @@ export const metadata = {
     card: 'summary_large_image',
     title: 'MindFarm Inc. | Mental Fitness for Founders',
     description: 'Precision mental fitness for founders who lead under pressure.',
-    images: ['https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&h=630&fit=crop'],
+    images: ['/images/logo.png'],
   },
   alternates: {
-    canonical: '/',
+    canonical: 'https://www.mindfarminc.com',
   },
+  other: {
+    'google-site-verification': '',
+  },
+  category: 'business',
+  classification: 'Leadership Development, Mental Fitness',
 };
 
 export default function RootLayout({ children }) {
@@ -67,8 +75,8 @@ export default function RootLayout({ children }) {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'MindFarm Inc.',
-    url: process.env.NEXT_PUBLIC_BASE_URL || 'https://mindfarm.com',
-    logo: '/logo.svg',
+    url: 'https://www.mindfarminc.com',
+    logo: 'https://www.mindfarminc.com/images/logo.png',
     description: 'Precision mental fitness for founders and leadership teams operating under sustained pressure.',
     contactPoint: {
       '@type': 'ContactPoint',
