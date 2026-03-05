@@ -102,6 +102,6 @@ Emails are sent via [Resend](https://resend.com). The default sender is `onboard
 
 ## License
 
-&copy; 2025 MindFarm Inc. All rights reserved.
+&copy; 2026 MindFarm Inc. All rights reserved.
 
 ---
