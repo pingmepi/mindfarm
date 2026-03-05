@@ -668,7 +668,7 @@ function CTABand() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a href="#contact"><Button size="lg" className="bg-white text-[#703da0] hover:bg-purple-50 rounded-full px-8 py-6 text-base font-semibold">Book a Doorway Session <ArrowRight className="ml-2 w-5 h-5" /></Button></a>
-            <a href="#programs"><Button size="lg" variant="outline" className="rounded-full px-8 py-6 text-base border-white/30 text-white hover:bg-white/10">Explore All Programs</Button></a>
+            <a href="#programs"><Button size="lg" variant="outline" className="rounded-full px-8 py-6 text-base border-white/50 !text-white !bg-transparent hover:!bg-white/10 hover:!text-white">Explore All Programs</Button></a>
           </div>
         </Reveal>
       </div>
