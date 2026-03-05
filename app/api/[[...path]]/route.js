@@ -126,23 +126,17 @@ export async function POST(request) {
         updated_at: new Date().toISOString(),
       };
 
-      // Try to save to MongoDB (non-blocking if unavailable)
-      try {
+      // Run MongoDB save and email notification independently in parallel
+      const dbPromise = (async () => {
         const db = await getDb();
-        if (db) {
-          await db.collection('inquiries').insertOne(inquiry);
-          console.log(`Inquiry ${inquiry.id} saved to MongoDB`);
-        }
-      } catch (dbError) {
-        console.warn('MongoDB save skipped:', dbError.message);
-      }
+        if (!db) throw new Error('MongoDB not available');
+        await db.collection('inquiries').insertOne(inquiry);
+        console.log(`Inquiry ${inquiry.id} saved to MongoDB`);
+      })();
 
-      // Send email notification to Rafi — this is the critical path
-      const resend = getResend();
-      try {
-        if (!resend) {
-          console.warn('RESEND_API_KEY not set — skipping email notification');
-        } else {
+      const emailPromise = (async () => {
+        const resend = getResend();
+        if (!resend) throw new Error('RESEND_API_KEY not set');
         await resend.emails.send({
           from: 'MindFarm Inquiries <onboarding@resend.dev>',
           to: [NOTIFY_EMAIL],
@@ -186,19 +180,30 @@ export async function POST(request) {
           `,
         });
         console.log(`Email notification sent for inquiry ${inquiry.id}`);
-        }
-      } catch (emailError) {
-        console.error('Failed to send email notification:', emailError);
-        // Don't fail the request if email fails - inquiry is already saved
-      }
+      })();
+
+      const [dbResult, emailResult] = await Promise.allSettled([dbPromise, emailPromise]);
+
+      const dbOk = dbResult.status === 'fulfilled';
+      const emailOk = emailResult.status === 'fulfilled';
+
+      if (!dbOk) console.error(`MongoDB save failed for inquiry ${inquiry.id}:`, dbResult.reason?.message || dbResult.reason);
+      if (!emailOk) console.error(`Email send failed for inquiry ${inquiry.id}:`, emailResult.reason?.message || emailResult.reason);
+
+      const bothFailed = !dbOk && !emailOk;
 
       return NextResponse.json(
         {
-          success: true,
-          message: 'Inquiry submitted successfully. We will be in touch shortly.',
+          success: !bothFailed,
+          bothFailed,
+          dbSaved: dbOk,
+          emailSent: emailOk,
+          message: bothFailed
+            ? 'We could not process your inquiry. Please reach out via WhatsApp.'
+            : 'Inquiry submitted successfully. We will be in touch shortly.',
           data: { id: inquiry.id },
         },
-        { status: 201, headers }
+        { status: bothFailed ? 503 : 201, headers }
       );
     }
 

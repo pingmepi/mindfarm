@@ -736,6 +736,7 @@ function ContactSection() {
   const [formData, setFormData] = useState({ firstName: '', lastName: '', email: '', company: '', interest: '', message: '' });
   const [status, setStatus] = useState('idle');
   const [showModal, setShowModal] = useState(false);
+  const [showFailModal, setShowFailModal] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -751,7 +752,11 @@ function ContactSection() {
           message: `[Interest: ${formData.interest || 'Not specified'}] ${formData.message}`.trim(),
         }),
       });
-      if (res.ok) {
+      const data = await res.json();
+      if (data.bothFailed) {
+        setStatus('idle');
+        setShowFailModal(true);
+      } else if (data.success) {
         setStatus('sent');
         setFormData({ firstName: '', lastName: '', email: '', company: '', interest: '', message: '' });
         setShowModal(true);
@@ -782,6 +787,31 @@ function ContactSection() {
             </DialogDescription>
           </DialogHeader>
           <Button onClick={() => { setShowModal(false); setStatus('idle'); }} className="mt-4 bg-[#703da0] hover:bg-[#562d80] text-white rounded-full">Got it</Button>
+        </DialogContent>
+      </Dialog>
+
+      {/* Both-Failed Modal — WhatsApp fallback */}
+      <Dialog open={showFailModal} onOpenChange={setShowFailModal}>
+        <DialogContent className="sm:max-w-md text-center">
+          <DialogHeader className="items-center">
+            <div className="w-16 h-16 mx-auto bg-orange-100 rounded-full flex items-center justify-center mb-4">
+              <Activity className="w-8 h-8 text-orange-600" />
+            </div>
+            <DialogTitle className="text-xl" style={{ fontFamily: 'Comfortaa, cursive' }}>We Hit a Snag</DialogTitle>
+            <DialogDescription className="text-base text-gray-600 pt-2">
+              We couldn&apos;t process your inquiry right now. Please reach out to us directly on WhatsApp — we&apos;d love to hear from you!
+            </DialogDescription>
+          </DialogHeader>
+          <a
+            href={`https://wa.me/919717397595?text=${encodeURIComponent('Hi Rafi, I tried submitting an inquiry on the website but it didn\'t go through. I\'m interested in learning more about MindFarm.')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 mt-4 px-6 py-3 bg-[#25D366] hover:bg-[#1da851] text-white font-semibold rounded-full transition-colors"
+            onClick={() => setShowFailModal(false)}
+          >
+            <svg viewBox="0 0 32 32" className="w-5 h-5 fill-white"><path d="M16.004 0h-.008C7.174 0 0 7.176 0 16.004c0 3.5 1.132 6.742 3.052 9.376L1.056 31.2l6.012-1.97A15.91 15.91 0 0016.004 32C24.826 32 32 24.826 32 16.004 32 7.176 24.826 0 16.004 0zm9.34 22.614c-.39 1.1-2.278 2.106-3.178 2.174-.9.068-1.736.404-5.852-1.218-4.962-1.952-8.102-7.028-8.348-7.354-.244-.326-2.002-2.664-2.002-5.082s1.266-3.604 1.716-4.098c.45-.494.982-.618 1.31-.618.326 0 .654.002.94.018.302.014.708-.114 1.108.846.404.974 1.374 3.358 1.496 3.604.122.244.204.53.04.856-.162.326-.244.53-.488.816-.244.286-.514.64-.734.858-.244.244-.498.51-.214.998.286.49 1.27 2.094 2.726 3.392 1.872 1.668 3.45 2.184 3.938 2.428.49.244.776.204 1.062-.122.286-.326 1.226-1.43 1.552-1.924.326-.494.654-.408 1.1-.244.45.164 2.83 1.336 3.316 1.58.488.244.814.366.936.568.122.204.122 1.166-.268 2.266z"/></svg>
+            Chat on WhatsApp
+          </a>
         </DialogContent>
       </Dialog>
 
