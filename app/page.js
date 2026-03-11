@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import MentalFitnessQuiz from '@/components/mental-fitness-quiz';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -108,22 +109,22 @@ function Navbar() {
               <span className="text-xs block -mt-1 text-gray-500" style={{ fontFamily: 'Comfortaa, cursive' }}>Inc.</span>
             </div>
           </a>
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden lg:flex items-center space-x-5 xl:space-x-8">
             {links.map((l) => (
-              <a key={l.name} href={l.href} className="text-sm font-medium text-gray-600 hover:text-[#703da0] transition-colors">{l.name}</a>
+              <a key={l.name} href={l.href} className="text-sm font-medium text-gray-600 hover:text-[#703da0] transition-colors whitespace-nowrap">{l.name}</a>
             ))}
-            <a href="#contact"><Button className="bg-[#e8860c] hover:bg-[#d07a0a] text-white rounded-full px-6">Book a Session</Button></a>
+            <Button onClick={() => window.dispatchEvent(new Event('open-quiz'))} className="bg-[#e8860c] hover:bg-[#d07a0a] text-white rounded-full px-6 flex-shrink-0">Take the Quiz</Button>
           </div>
-          <button onClick={() => setOpen(!open)} className="md:hidden p-2 rounded-lg hover:bg-purple-50" aria-label="Toggle menu">
+          <button onClick={() => setOpen(!open)} className="lg:hidden p-2 rounded-lg hover:bg-purple-50" aria-label="Toggle menu">
             {open ? <X className="w-6 h-6 text-[#703da0]" /> : <Menu className="w-6 h-6 text-[#703da0]" />}
           </button>
         </div>
         {open && (
-          <div className="md:hidden bg-white rounded-2xl shadow-xl p-4 mt-2 mb-4 border border-purple-100">
+          <div className="lg:hidden bg-white rounded-2xl shadow-xl p-4 mt-2 mb-4 border border-purple-100">
             {links.map((l) => (
               <a key={l.name} href={l.href} onClick={() => setOpen(false)} className="block py-3 px-4 text-gray-700 hover:text-[#703da0] hover:bg-purple-50 rounded-lg transition-colors">{l.name}</a>
             ))}
-            <a href="#contact" onClick={() => setOpen(false)}><Button className="w-full mt-2 bg-[#e8860c] hover:bg-[#d07a0a] text-white rounded-full">Book a Session</Button></a>
+            <Button onClick={() => { setOpen(false); window.dispatchEvent(new Event('open-quiz')); }} className="w-full mt-2 bg-[#e8860c] hover:bg-[#d07a0a] text-white rounded-full">Take the Quiz</Button>
           </div>
         )}
       </nav>
@@ -142,7 +143,7 @@ function HeroSection() {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <div className="space-y-8">
+          <div className="relative z-10 space-y-8">
             <div className="inline-flex items-center gap-2 bg-purple-100/60 border border-purple-200/60 rounded-full px-4 py-2 text-sm text-[#703da0] font-medium">
               <Sparkles className="w-4 h-4" />
               Mental Fitness for Emerging Leaders
@@ -154,11 +155,9 @@ function HeroSection() {
               Mental Fitness for Emerging Leaders navigating ambition, pressure and the occasional Monkey Mind.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <a href="#monkey-mind">
-                <Button size="lg" className="bg-[#e8860c] hover:bg-[#d07a0a] text-white rounded-full px-8 py-6 text-base shadow-lg shadow-orange-300/30 hover:shadow-orange-400/40 transition-all">
-                  Tame the Monkey Mind <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </a>
+              <Button onClick={() => window.dispatchEvent(new Event('open-quiz'))} size="lg" className="bg-[#e8860c] hover:bg-[#d07a0a] text-white rounded-full px-8 py-6 text-base shadow-lg shadow-orange-300/30 hover:shadow-orange-400/40 transition-all">
+                How Fit Is Your Mind? <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
               <a href="#programs">
                 <Button size="lg" variant="outline" className="rounded-full px-8 py-6 text-base border-purple-200 text-[#703da0] hover:bg-purple-50">
                   Explore Mind Athlete Training
@@ -188,7 +187,7 @@ function HeroSection() {
               <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=1000&fit=crop&q=80" alt="Focused founder leading with clarity and mental fitness" className="w-full h-full object-cover" loading="eager" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#703da0]/30 via-transparent to-transparent" />
             </div>
-            <div className="absolute -left-8 bottom-24 glass-card rounded-2xl p-4 shadow-xl animate-float">
+            <div className="absolute -left-4 xl:-left-8 bottom-24 glass-card rounded-2xl p-4 shadow-xl animate-float">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center"><Activity className="w-5 h-5 text-[#703da0]" /></div>
                 <div>
@@ -250,6 +249,9 @@ function MonkeyMindSection() {
                   Mindfulness is not about stopping the monkey. It is about learning how to work with it.
                 </p>
               </div>
+              <Button onClick={() => window.dispatchEvent(new Event('open-quiz'))} className="mt-4 bg-[#e8860c] hover:bg-[#d07a0a] text-white rounded-full px-6 py-5 text-sm shadow-lg shadow-orange-300/30 transition-all">
+                Find Out Your Score <ArrowRight className="ml-2 w-4 h-4" />
+              </Button>
             </div>
           </Reveal>
         </div>
@@ -722,7 +724,7 @@ function CTABand() {
             You upgrade your phone. You upgrade your skills. But your mind still runs on default settings. At MindFarm, we train it.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="#monkey-mind"><Button size="lg" className="bg-[#e8860c] hover:bg-[#d07a0a] text-white rounded-full px-8 py-6 text-base font-semibold shadow-lg shadow-orange-400/30">Tame the Monkey Mind <ArrowRight className="ml-2 w-5 h-5" /></Button></a>
+            <Button onClick={() => window.dispatchEvent(new Event('open-quiz'))} size="lg" className="bg-[#e8860c] hover:bg-[#d07a0a] text-white rounded-full px-8 py-6 text-base font-semibold shadow-lg shadow-orange-400/30">Discover Your Mental Fitness Score <ArrowRight className="ml-2 w-5 h-5" /></Button>
             <a href="#programs"><Button size="lg" variant="outline" className="rounded-full px-8 py-6 text-base border-white/50 !text-white !bg-transparent hover:!bg-white/10 hover:!text-white">Explore Mind Athlete Training</Button></a>
           </div>
         </Reveal>
@@ -977,6 +979,7 @@ export default function App() {
       <HeroSection />
       <MonkeyMindSection />
       <MentalFitnessSection />
+      <MentalFitnessQuiz />
       <MindAthleteSection />
       <WhoIsForSection />
       <ProgramsSection />

@@ -27,7 +27,10 @@ async function getDb() {
   try {
     if (!cachedClient) {
       const { MongoClient } = await import('mongodb');
-      cachedClient = new MongoClient(MONGO_URL);
+      cachedClient = new MongoClient(MONGO_URL, {
+        serverSelectionTimeoutMS: 5000,
+        connectTimeoutMS: 5000,
+      });
       await cachedClient.connect();
     }
     return cachedClient.db(DB_NAME);
@@ -204,6 +207,109 @@ export async function POST(request) {
           data: { id: inquiry.id },
         },
         { status: bothFailed ? 503 : 201, headers }
+      );
+    }
+
+    // Save quiz lead
+    if (path === '/quiz-leads') {
+      const body = await request.json();
+      const { name, email, score, profile, answers } = body;
+
+      if (!name || !email) {
+        return NextResponse.json(
+          { error: 'Name and email are required' },
+          { status: 400, headers }
+        );
+      }
+
+      const quizLead = {
+        id: uuidv4(),
+        name,
+        email,
+        score,
+        profile,
+        answers: answers || [],
+        source: 'mental-fitness-quiz',
+        created_at: new Date().toISOString(),
+      };
+
+      const dbPromise = (async () => {
+        const db = await getDb();
+        if (!db) throw new Error('MongoDB not available');
+        await db.collection('quiz_leads').insertOne(quizLead);
+        console.log(`Quiz lead ${quizLead.id} saved to MongoDB`);
+      })();
+
+      const emailPromise = (async () => {
+        const resend = getResend();
+        if (!resend) throw new Error('RESEND_API_KEY not set');
+        const answersHtml = (answers || []).map((a, i) => `
+          <tr>
+            <td style="padding: 10px 16px; ${i % 2 === 0 ? 'background: #f8f5fc;' : ''} color: #555; font-size: 14px;"><strong>Q${i + 1}.</strong> ${a.question}</td>
+            <td style="padding: 10px 16px; ${i % 2 === 0 ? 'background: #f8f5fc;' : ''} color: #333; font-size: 14px;">${a.selected} <span style="color:#999;">(${a.value}/3)</span></td>
+          </tr>
+        `).join('');
+
+        await resend.emails.send({
+          from: 'MindFarm Inquiries <onboarding@resend.dev>',
+          to: [NOTIFY_EMAIL],
+          subject: `New Quiz Lead: ${name} — ${profile} (${score}/15)`,
+          html: `
+            <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e5e0ed;">
+              <div style="background: linear-gradient(135deg, #703da0, #562d80); padding: 32px; text-align: center;">
+                <img src="https://www.mindfarminc.com/images/logo.png" alt="MindFarm Inc." width="60" height="60" style="display: block; margin: 0 auto 12px; border-radius: 12px;" />
+                <h1 style="color: #ffffff; margin: 0; font-size: 24px; font-weight: 700;">MindFarm Inc.</h1>
+                <p style="color: #d4b8f0; margin: 8px 0 0; font-size: 14px;">New Mental Fitness Quiz Lead</p>
+              </div>
+              <div style="padding: 32px;">
+                <p style="color: #333; font-size: 16px; margin: 0 0 24px;">Someone just completed the Mental Fitness Score quiz:</p>
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                  <tr>
+                    <td style="padding: 12px 16px; background: #f8f5fc; border-radius: 8px 8px 0 0; font-weight: 600; color: #703da0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Name</td>
+                    <td style="padding: 12px 16px; background: #f8f5fc; border-radius: 8px 8px 0 0; color: #333; font-size: 15px;">${name}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 16px; font-weight: 600; color: #703da0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Email</td>
+                    <td style="padding: 12px 16px; color: #333; font-size: 15px;"><a href="mailto:${email}" style="color: #703da0; text-decoration: none;">${email}</a></td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 16px; background: #f8f5fc; font-weight: 600; color: #703da0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Score</td>
+                    <td style="padding: 12px 16px; background: #f8f5fc; color: #333; font-size: 15px; font-weight: 700;">${score}/15</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 12px 16px; font-weight: 600; color: #703da0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Profile</td>
+                    <td style="padding: 12px 16px; color: #333; font-size: 15px;">${profile}</td>
+                  </tr>
+                </table>
+                <h3 style="color: #703da0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; margin: 24px 0 12px;">Answers</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                  ${answersHtml}
+                </table>
+                <div style="margin-top: 24px; padding: 16px; background: #f0ebf7; border-radius: 8px; border-left: 4px solid #703da0;">
+                  <p style="margin: 0; color: #555; font-size: 13px;">Submitted on <strong>${new Date().toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' })}</strong></p>
+                  <p style="margin: 4px 0 0; color: #555; font-size: 13px;">Lead ID: <strong>${quizLead.id}</strong></p>
+                </div>
+              </div>
+              <div style="padding: 20px 32px; background: #f8f5fc; text-align: center; border-top: 1px solid #e5e0ed;">
+                <p style="margin: 0; color: #888; font-size: 12px;">MindFarm Inc. — Mindfulness Within. Limitless Beyond.</p>
+              </div>
+            </div>
+          `,
+        });
+        console.log(`Quiz lead email sent for ${quizLead.id}`);
+      })();
+
+      const [dbResult, emailResult] = await Promise.allSettled([dbPromise, emailPromise]);
+
+      const dbOk = dbResult.status === 'fulfilled';
+      const emailOk = emailResult.status === 'fulfilled';
+
+      if (!dbOk) console.error(`MongoDB save failed for quiz lead ${quizLead.id}:`, dbResult.reason?.message);
+      if (!emailOk) console.error(`Email send failed for quiz lead ${quizLead.id}:`, emailResult.reason?.message);
+
+      return NextResponse.json(
+        { success: true, data: { id: quizLead.id } },
+        { status: 201, headers }
       );
     }
 
