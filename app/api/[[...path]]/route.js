@@ -141,7 +141,7 @@ export async function POST(request) {
         const resend = getResend();
         if (!resend) throw new Error('RESEND_API_KEY not set');
         await resend.emails.send({
-          from: 'MindFarm Inquiries <onboarding@resend.dev>',
+          from: 'MindFarm Inquiries <karan@contact.merekapade.com>',
           to: [NOTIFY_EMAIL],
           subject: `New Inquiry from ${name} — MindFarm`,
           html: `
@@ -251,7 +251,7 @@ export async function POST(request) {
         `).join('');
 
         await resend.emails.send({
-          from: 'MindFarm Inquiries <onboarding@resend.dev>',
+          from: 'MindFarm Inquiries <karan@contact.merekapade.com>',
           to: [NOTIFY_EMAIL],
           subject: `New Quiz Lead: ${name} — ${profile} (${score}/15)`,
           html: `

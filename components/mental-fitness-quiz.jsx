@@ -152,14 +152,15 @@ export default function MentalFitnessQuiz() {
     e.preventDefault();
     setSubmitting(true);
     // Fire-and-forget: don't block the UI waiting for the API
+    const score = getScore(answers);
     fetch('/api/quiz-leads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: leadData.name,
         email: leadData.email,
-        score: getScore(answers),
-        profile: getProfile(getScore(answers)).title,
+        score,
+        profile: getProfile(score).title,
         answers: answers.map((a, i) => ({
           question: QUESTIONS[i].question,
           selected: QUESTIONS[i].options.find((o) => o.value === a)?.label,
