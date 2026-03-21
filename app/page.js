@@ -16,29 +16,16 @@ import {
 import {
   Brain,
   Shield,
-  Target,
-  TrendingUp,
-  Users,
-  BarChart3,
   ArrowRight,
   CheckCircle2,
-  Sparkles,
-  Heart,
-  Eye,
   Zap,
   Clock,
-  Award,
   Menu,
   X,
-  ChevronDown,
-  Send,
   Mail,
   Phone,
   MapPin,
-  Star,
   Activity,
-  Globe,
-  ChevronRight,
   Plus,
   Minus,
   Quote,
@@ -50,7 +37,12 @@ function useInView(ref, threshold = 0.15) {
   useEffect(() => {
     if (!ref.current) return;
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setIsInView(true); },
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsInView(true);
+          observer.unobserve(entry.target);
+        }
+      },
       { threshold }
     );
     observer.observe(ref.current);
@@ -382,6 +374,24 @@ function GapSection() {
 }
 
 /* ── WHAT MINDFARM IS (S4) ──────────────────────────── */
+function ComparisonColumn({ heading, items, accentColor, bgColor, dividerColor }) {
+  return (
+    <div>
+      <div className="rounded-t-xl px-6 py-4" style={{ backgroundColor: accentColor }}>
+        <h3 className="text-white font-bold text-lg">{heading}</h3>
+      </div>
+      <div className="border border-t-0 rounded-b-xl overflow-hidden" style={{ borderColor: accentColor }}>
+        {items.map((item, i) => (
+          <div key={i} className={`px-6 py-5 ${i < items.length - 1 ? 'border-b' : ''}`} style={{ borderColor: dividerColor, backgroundColor: bgColor }}>
+            <p className="font-semibold mb-1" style={{ color: accentColor }}>{item.title}</p>
+            <p className="text-sm text-gray-600 leading-relaxed">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function WhatMindFarmIsSection() {
   const isNotList = [
     { title: 'A generic wellness solution', desc: 'Not another box ticking health benefit programme with no measurable business impact.' },
@@ -416,35 +426,20 @@ function WhatMindFarmIsSection() {
       <div className="py-16 px-4 sm:px-6 lg:px-8" style={{ backgroundColor: '#F8F6FC' }}>
         <div className="max-w-6xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-8">
-            {/* IS NOT */}
-            <div>
-              <div className="rounded-t-xl px-6 py-4 mb-0" style={{ backgroundColor: '#C0392B' }}>
-                <h3 className="text-white font-bold text-lg">✕ What MindFarm Inc. is NOT</h3>
-              </div>
-              <div className="border border-t-0 rounded-b-xl overflow-hidden" style={{ borderColor: '#C0392B' }}>
-                {isNotList.map((item, i) => (
-                  <div key={i} className={`px-6 py-5 ${i < isNotList.length - 1 ? 'border-b' : ''}`} style={{ borderColor: '#f5d0cc', backgroundColor: '#FEF2F2' }}>
-                    <p className="font-semibold mb-1" style={{ color: '#C0392B' }}>{item.title}</p>
-                    <p className="text-sm text-gray-600 leading-relaxed">{item.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* IS */}
-            <div>
-              <div className="rounded-t-xl px-6 py-4 mb-0" style={{ backgroundColor: '#703DA0' }}>
-                <h3 className="text-white font-bold text-lg">✓ What MindFarm Inc. IS</h3>
-              </div>
-              <div className="border border-t-0 rounded-b-xl overflow-hidden" style={{ borderColor: '#703DA0' }}>
-                {isList.map((item, i) => (
-                  <div key={i} className={`px-6 py-5 ${i < isList.length - 1 ? 'border-b' : ''}`} style={{ borderColor: '#e8d5f5', backgroundColor: '#F8F6FC' }}>
-                    <p className="font-semibold mb-1" style={{ color: '#703DA0' }}>{item.title}</p>
-                    <p className="text-sm text-gray-600 leading-relaxed">{item.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <ComparisonColumn
+              heading="✕ What MindFarm Inc. is NOT"
+              items={isNotList}
+              accentColor="#C0392B"
+              bgColor="#FEF2F2"
+              dividerColor="#f5d0cc"
+            />
+            <ComparisonColumn
+              heading="✓ What MindFarm Inc. IS"
+              items={isList}
+              accentColor="#703DA0"
+              bgColor="#F8F6FC"
+              dividerColor="#e8d5f5"
+            />
           </div>
           <Reveal delay={300}>
             <div className="text-center mt-10">
@@ -908,7 +903,7 @@ function FAQSection() {
 
 /* ── CONTACT ────────────────────────────────────────── */
 function ContactSection() {
-  const [formData, setFormData] = useState({ firstName: '', lastName: '', email: '', company: '', interest: '', message: '' });
+  const [formData, setFormData] = useState({ name: '', org: '', role: '', email: '', interest: '', message: '' });
   const [status, setStatus] = useState('idle');
   const [showModal, setShowModal] = useState(false);
   const [showFailModal, setShowFailModal] = useState(false);
@@ -921,10 +916,10 @@ function ContactSection() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: `${formData.firstName} ${formData.lastName}`.trim(),
+          name: formData.name,
           email: formData.email,
-          company: formData.company,
-          message: `[Interest: ${formData.interest || 'Not specified'}] ${formData.message}`.trim(),
+          company: formData.org,
+          message: `[Interest: ${formData.interest || 'Not specified'}][Role: ${formData.role || 'Not specified'}] ${formData.message}`.trim(),
         }),
       });
       const data = await res.json();
@@ -933,7 +928,7 @@ function ContactSection() {
         setShowFailModal(true);
       } else if (data.success) {
         setStatus('sent');
-        setFormData({ firstName: '', lastName: '', email: '', company: '', interest: '', message: '' });
+        setFormData({ name: '', org: '', role: '', email: '', interest: '', message: '' });
         setShowModal(true);
       } else {
         setStatus('error');
@@ -1027,16 +1022,16 @@ function ContactSection() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1.5">Name</label>
-                      <Input required placeholder="Your name" value={formData.firstName} onChange={(e) => setFormData({ ...formData, firstName: e.target.value })} className="rounded-xl border-purple-200 focus:border-[#703DA0] focus:ring-[#703DA0]" />
+                      <Input required placeholder="Your name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="rounded-xl border-purple-200 focus:border-[#703DA0] focus:ring-[#703DA0]" />
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1.5">Organisation</label>
-                      <Input placeholder="Your company" value={formData.lastName} onChange={(e) => setFormData({ ...formData, lastName: e.target.value })} className="rounded-xl border-purple-200 focus:border-[#703DA0] focus:ring-[#703DA0]" />
+                      <Input placeholder="Your company" value={formData.org} onChange={(e) => setFormData({ ...formData, org: e.target.value })} className="rounded-xl border-purple-200 focus:border-[#703DA0] focus:ring-[#703DA0]" />
                     </div>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1.5">Role</label>
-                    <Input placeholder="e.g. HR Director, Senior Manager" value={formData.company} onChange={(e) => setFormData({ ...formData, company: e.target.value })} className="rounded-xl border-purple-200 focus:border-[#703DA0] focus:ring-[#703DA0]" />
+                    <Input placeholder="e.g. HR Director, Senior Manager" value={formData.role} onChange={(e) => setFormData({ ...formData, role: e.target.value })} className="rounded-xl border-purple-200 focus:border-[#703DA0] focus:ring-[#703DA0]" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1.5">Email Address</label>
